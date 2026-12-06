@@ -1,7 +1,8 @@
+import type { Currency } from "../../../src/types.ts";
 export const UI_LOCALES = ["en-US", "en-CA", "fr-CA"] as const;
 
 export type UiLocale = (typeof UI_LOCALES)[number];
-export type UiCurrency = "USD" | "CAD";
+export type UiCurrency = Currency;
 export type UiCatalog = Readonly<Record<string, string>>;
 
 export interface UiCatalogBundle {

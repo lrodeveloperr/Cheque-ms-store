@@ -80,7 +80,7 @@ function portableFields(widthMm: number, heightMm: number, clearBandBottomMm: nu
     amountNumeric: { x: widthMm - amountWidth - 6, y: amountY, width: amountWidth, height: 7, align: "right" },
     amountWords: { x: 6, y: amountY + 11, width: widthMm - 12, height: 7, align: "left" },
     memo: { x: 14, y: safeBottom - 8, width: Math.min(90, widthMm * 0.48), height: 6, align: "left" },
-  });
+  }) as ChequeFieldGeometryMm;
 }
 
 function withAmount(widthMm: number, heightMm: number, bandMm: number, amountNumeric: FieldBoxMm): ChequeFieldGeometryMm {
@@ -90,7 +90,7 @@ function withAmount(widthMm: number, heightMm: number, bandMm: number, amountNum
     payee: { ...base.payee, y: Math.max(5, amountNumeric.y - 11), width: Math.max(30, amountNumeric.x - base.payee.x - 4) },
     amountNumeric,
     amountWords: { x: 6, y: amountNumeric.y, width: Math.max(30, amountNumeric.x - 12), height: Math.min(7, amountNumeric.height), align: "left" },
-  });
+  }) as ChequeFieldGeometryMm;
 }
 
 type ProfileInput = Omit<GlobalStockProfile, "fields" | "customerNotice" | "readiness" | "availability"> & {

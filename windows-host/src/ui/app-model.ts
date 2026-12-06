@@ -159,7 +159,7 @@ export interface ExactPreviewMetadata {
   readonly job: ExactPrintJob;
   readonly plan: PrintPlan;
   readonly pageCount: number;
-  readonly paper: "LETTER";
+  readonly paper: ExactPrintJob["paper"];
   readonly scalePercent: 100;
   readonly fitToPage: false;
   readonly checkIds: readonly string[];

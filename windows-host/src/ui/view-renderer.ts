@@ -1,4 +1,4 @@
-import type { CheckStatus, PrintElement } from "../../../src/types.ts";
+import type { CheckStatus, Currency, PrintElement } from "../../../src/types.ts";
 import type {
   AppViewModel,
   ChequeEditorViewModel,
@@ -114,7 +114,7 @@ function checkRows(
     issueDate: string;
     payeeSnapshot: { name: string };
     amountCents: number;
-    currency: "USD" | "CAD";
+    currency: Currency;
     status: CheckStatus;
   }[],
   actions = false,

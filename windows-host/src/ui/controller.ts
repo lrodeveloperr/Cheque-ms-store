@@ -46,6 +46,7 @@ const UI_STOCK_KEYS: Readonly<Record<LayoutKind, string>> = Object.freeze({
   VOUCHER_MIDDLE: "WB-VOUCHER-MIDDLE-LETTER-3.5-3.5-4.0",
   VOUCHER_BOTTOM: "WB-VOUCHER-BOTTOM-LETTER-3.5-4.0-3.5",
   THREE_UP: "WB-THREE-UP-LETTER-3.5-WITH-0.167-GAPS",
+  SINGLE_CHEQUE: "WB-SINGLE-CHEQUE-CUSTOM",
 });
 
 export type UiModelListener = (model: AppViewModel, session: UiSessionState) => void;
