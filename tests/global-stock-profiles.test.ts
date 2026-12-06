@@ -8,6 +8,7 @@ import {
   stockProfileRequiresGuidedCalibration,
   stockProfilesForCountry,
   stockProfilesReadyForLiveOverprint,
+  supportedChequeCountries,
   validateGlobalStockCatalog,
 } from "../src/global-stock-profiles.ts";
 
@@ -25,6 +26,19 @@ test("country lookup is case-insensitive and separates range endpoints", () => {
   assert.deepEqual(stockProfilesReadyForLiveOverprint().map((profile) => profile.countryCode), ["US", "CA"]);
   assert.equal(stockProfileRequiresGuidedCalibration("GH_CORPORATE_210X102"), true);
   assert.equal(stockProfileRequiresGuidedCalibration("US_BUSINESS_8.5X3.5"), false);
+  assert.deepEqual(supportedChequeCountries(), ["US", "CA", "AU", "IN", "GH", "KE", "GM", "BD", "LK", "JM", "TT", "BH", "OM"]);
+  assert.equal(GLOBAL_STOCK_PROFILES.length, 21);
+});
+
+test("every shippable profile carries print geometry above its clearing band", () => {
+  for (const profile of GLOBAL_STOCK_PROFILES) {
+    const safeBottom = profile.heightMm - profile.clearBandBottomMm;
+    for (const box of Object.values(profile.fields)) {
+      assert.ok(box.x >= 0 && box.y >= 0);
+      assert.ok(box.x + box.width <= profile.widthMm + 0.001);
+      assert.ok(box.y + box.height <= safeBottom + 0.001);
+    }
+  }
 });
 
 test("published metric and inch dimensions convert to deterministic PDF points", () => {

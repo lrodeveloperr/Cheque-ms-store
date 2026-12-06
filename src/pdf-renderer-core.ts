@@ -14,7 +14,7 @@ export interface PdfIntegrityRecord {
   pdfSha256: string;
   checkIds: string[];
   pageCount: number;
-  mediaBox: [0, 0, 612, 792];
+  mediaBox: [0, 0, number, number];
   renderMode: PdfRenderMode;
   font: "WorksBienSans-Embedded";
   printScaling: "None";
@@ -69,6 +69,16 @@ function rect(page: PrintPage, x: number, y: number, width: number, height: numb
 }
 
 function checkPreviewBackground(plan: PrintPlan, page: PrintPage, localize: PdfLocalizer, addPreviewWatermark: boolean): string[] {
+  if (plan.layout === "SINGLE_CHEQUE") {
+    const commands: string[] = ["q", "0.975 g", `2 2 ${n(page.widthPt - 4)} ${n(page.heightPt - 4)} re f`, "Q"];
+    commands.push(...rect(page, 2, 2, page.widthPt - 4, page.heightPt - 4, 0.56, 0.75));
+    commands.push(...drawText(page, "WORKSBIEN CALIBRATION PREVIEW", 10, 8, 7, "F2", 0.35));
+    if (addPreviewWatermark) {
+      const watermark = localize(plan.locale, "sample.overlay");
+      commands.push(...drawText(page, watermark, Math.max(8, (page.widthPt - estimatePdfBoldTextWidthPt(watermark, 10)) / 2), Math.max(18, page.heightPt * 0.12), 10, "F2", 0.82));
+    }
+    return commands;
+  }
   const commands: string[] = [];
   const amount = NORTH_AMERICAN_TOP_CHEQUE.convenienceAmount;
   const layout = STOCK_LAYOUTS[plan.layout];
@@ -113,6 +123,12 @@ function checkPreviewBackground(plan: PrintPlan, page: PrintPage, localize: PdfL
 }
 
 function calibrationPreviewBackground(page: PrintPage, plan: PrintPlan, localize: PdfLocalizer): string[] {
+  if (plan.layout === "SINGLE_CHEQUE") {
+    const commands: string[] = ["q", "0.985 g", `2 2 ${n(page.widthPt - 4)} ${n(page.heightPt - 4)} re f`, "Q"];
+    commands.push(...rect(page, 2, 2, page.widthPt - 4, page.heightPt - 4, 0.42, 0.8));
+    commands.push(...drawText(page, localize(plan.locale, "preview.calibrationTitle"), 10, 8, 9, "F2", 0.12));
+    return commands;
+  }
   const commands: string[] = ["q", "0.985 g", `${CONTENT_LEFT} 36 ${CONTENT_WIDTH} 720 re f`, "Q"];
   for (let x = CONTENT_LEFT; x <= CONTENT_RIGHT; x += HALF_INCH) commands.push(...line(page, x, 36, x, 756, x % POINTS_PER_INCH === HALF_INCH ? 0.35 : 0.25, x % POINTS_PER_INCH === HALF_INCH ? 0.75 : 0.88));
   for (let y = 36; y <= 756; y += HALF_INCH) commands.push(...line(page, CONTENT_LEFT, y, CONTENT_RIGHT, y, y % POINTS_PER_INCH === HALF_INCH ? 0.35 : 0.25, y % POINTS_PER_INCH === HALF_INCH ? 0.75 : 0.88));
@@ -185,13 +201,14 @@ function fontDictionary(baseName: string, widths: readonly number[], descriptorI
 
 function buildPdf(plan: PrintPlan, mode: PdfRenderMode, localize: PdfLocalizer): Uint8Array {
   if (plan.pages.length === 0) throw new Error("A print plan must contain at least one page.");
-  if (plan.pages.some((page) => page.widthPt !== 612 || page.heightPt !== 792)) throw new Error("Only exact US Letter pages are supported.");
+  if (plan.pages.some((page) => !Number.isFinite(page.widthPt) || !Number.isFinite(page.heightPt) || page.widthPt <= 0 || page.heightPt <= 0 || page.widthPt > 1000 || page.heightPt > 1000)) throw new Error("Print pages must have valid bounded physical dimensions.");
   const objects = new Map<number, Uint8Array>();
   const pageIds: number[] = [];
   let next = 11;
   for (const page of plan.pages) {
     const pageId = next++; const contentId = next++; const content = ascii(pageContent(page, plan, mode, localize)); pageIds.push(pageId);
-    objects.set(pageId, ascii(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /CropBox [0 0 612 792] /TrimBox [0 0 612 792] /Rotate 0 /Resources << /ProcSet [/PDF /Text] /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`));
+    const box = `0 0 ${n(page.widthPt)} ${n(page.heightPt)}`;
+    objects.set(pageId, ascii(`<< /Type /Page /Parent 2 0 R /MediaBox [${box}] /CropBox [${box}] /TrimBox [${box}] /Rotate 0 /Resources << /ProcSet [/PDF /Text] /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`));
     objects.set(contentId, stream(content));
   }
   const cmap = ascii(toUnicodeCMap());
@@ -229,7 +246,7 @@ export function renderPdfArtifact(plan: PrintPlan, localize: PdfLocalizer, mode:
     integrity: {
       documentId: plan.documentId, documentKind: plan.documentKind, planHash: hashPrintPlan(plan),
       pdfSha256: createHash("sha256").update(bytes).digest("hex"), checkIds: [...plan.checkIds],
-      pageCount: plan.pages.length, mediaBox: [0,0,612,792], renderMode: mode,
+      pageCount: plan.pages.length, mediaBox: [0,0,plan.pages[0].widthPt,plan.pages[0].heightPt], renderMode: mode,
       font: "WorksBienSans-Embedded", printScaling: "None"
     }
   };

@@ -1,6 +1,6 @@
 import { DomainError } from "./errors.ts";
 import { effectiveRegisterStatus } from "./register.ts";
-import type { Account, CheckRecord, Payee } from "./types.ts";
+import type { Account, BankCountry, CheckRecord, Payee } from "./types.ts";
 import { localize, type SupportedLocale } from "./localization.ts";
 
 const MAX_BYTES = 1_000_000;
@@ -55,7 +55,7 @@ export function toCsv(rows: string[][], mode: CsvSafetyMode = "SAFE", includeBom
   return includeBom ? `\uFEFF${body}` : body;
 }
 
-export interface ImportedPayee { name: string; line1?: string; line2?: string; city?: string; region?: string; postalCode?: string; country?: "US" | "CA"; defaultMemo?: string; }
+export interface ImportedPayee { name: string; line1?: string; line2?: string; city?: string; region?: string; postalCode?: string; country?: BankCountry; defaultMemo?: string; }
 
 type CanonicalHeader = "name" | "line1" | "line2" | "city" | "region" | "postalcode" | "country" | "defaultmemo";
 const HEADER_ALIASES: Record<string, CanonicalHeader> = {
@@ -66,12 +66,28 @@ const HEADER_ALIASES: Record<string, CanonicalHeader> = {
 
 function normalizedHeader(value: string): string { return value.trim().toLocaleLowerCase("en").replace(/[ _-]+/g, ""); }
 
-function normalizedCountry(value: string, row: number, column: number): "US" | "CA" | undefined {
+const COUNTRY_ALIASES: Readonly<Record<string, BankCountry>> = {
+  us: "US", usa: "US", unitedstates: "US", unitedstatesofamerica: "US",
+  ca: "CA", can: "CA", canada: "CA",
+  au: "AU", aus: "AU", australia: "AU",
+  in: "IN", ind: "IN", india: "IN",
+  gh: "GH", gha: "GH", ghana: "GH",
+  ke: "KE", ken: "KE", kenya: "KE",
+  gm: "GM", gmb: "GM", gambia: "GM", thegambia: "GM",
+  bd: "BD", bgd: "BD", bangladesh: "BD",
+  lk: "LK", lka: "LK", srilanka: "LK",
+  jm: "JM", jam: "JM", jamaica: "JM",
+  tt: "TT", tto: "TT", trinidadandtobago: "TT", trinidadtobago: "TT",
+  bh: "BH", bhr: "BH", bahrain: "BH",
+  om: "OM", omn: "OM", oman: "OM",
+};
+
+function normalizedCountry(value: string, row: number, column: number): BankCountry | undefined {
   const country = value.trim().toLocaleLowerCase("en").replace(/[.\s]+/g, "");
   if (!country) return undefined;
-  if (["us", "usa", "unitedstates", "unitedstatesofamerica"].includes(country)) return "US";
-  if (["ca", "can", "canada"].includes(country)) return "CA";
-  return csvError("Country must be US, United States, CA, or Canada.", { row, column });
+  const normalized = COUNTRY_ALIASES[country.replaceAll("&", "and")];
+  if (normalized) return normalized;
+  return csvError("Country must match one of the supported cheque jurisdictions.", { row, column });
 }
 
 function importText(value: string | undefined, field: CanonicalHeader, maximum: number, row: number, column: number, required = false): string | undefined {
@@ -82,7 +98,7 @@ function importText(value: string | undefined, field: CanonicalHeader, maximum: 
   return clean || undefined;
 }
 
-export function importPayeesCsv(input: string, defaultCountry?: "US" | "CA"): ImportedPayee[] {
+export function importPayeesCsv(input: string, defaultCountry?: BankCountry): ImportedPayee[] {
   const rows = parseCsv(input); if (!rows.length) return [];
   const headers = rows[0].map((header, index) => { const alias = HEADER_ALIASES[normalizedHeader(header)]; if (!alias) csvError("Payee CSV contains an unknown header.", { row: 1, column: index + 1, header }); return alias; });
   if (!headers.includes("name")) csvError("Payee CSV requires a name column.", { row: 1, column: 1 });

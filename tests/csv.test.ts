@@ -15,6 +15,8 @@ test("round trips quoted CSV and offers safe and trusted export modes", () => {
 test("accepts common North American header and country aliases", () => {
   const ca = importPayeesCsv("Payee,Address,City,Province,Postal Code,Country,Default Memo\r\nAlice,1 Main St,Toronto,ON,M1A 1A1,Canada,Invoice\r\n")[0]; assert.equal(ca.country, "CA"); assert.equal(ca.region, "ON");
   const us = importPayeesCsv("Name,Address1,City,State,Zip,Country\r\nBob,2 Main St,Buffalo,NY,14201,United States\r\n")[0]; assert.equal(us.country, "US");
+  const ghana = importPayeesCsv("Name,Address1,City,State,Zip,Country\r\nAma,3 High St,Accra,Greater Accra,GA-100-1000,Ghana\r\n")[0]; assert.equal(ghana.country, "GH");
+  const trinidad = importPayeesCsv("Name,Address1,City,State,Zip,Country\r\nKai,4 Queen St,Port of Spain,Port of Spain,00000,Trinidad & Tobago\r\n")[0]; assert.equal(trinidad.country, "TT");
 });
 
 test("supports French-Canadian Excel separators and an account country default", () => {

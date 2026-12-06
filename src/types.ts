@@ -1,10 +1,10 @@
-export type Currency = "USD" | "CAD";
-export type BankCountry = "US" | "CA";
+export type Currency = "USD" | "CAD" | "AUD" | "INR" | "GHS" | "KES" | "GBP" | "EUR" | "GMD" | "BDT" | "LKR" | "JMD" | "TTD" | "BHD" | "OMR";
+export type BankCountry = "US" | "CA" | "AU" | "IN" | "GH" | "KE" | "GM" | "BD" | "LK" | "JM" | "TT" | "BH" | "OM";
 export type AppLocale = "en-US" | "en-CA" | "fr-CA";
 export type CheckStatus = "DRAFT" | "READY" | "PRINT_QUEUED" | "PRINTED" | "MISPRINTED" | "VOIDED" | "DELETED";
 export type PrintAttemptStatus = "QUEUED" | "CONFIRMED" | "FAILED" | "MISPRINTED";
 export type PrintFailureDisposition = "NOT_SENT" | "UNKNOWN";
-export type LayoutKind = "VOUCHER_TOP" | "VOUCHER_MIDDLE" | "VOUCHER_BOTTOM" | "THREE_UP";
+export type LayoutKind = "VOUCHER_TOP" | "VOUCHER_MIDDLE" | "VOUCHER_BOTTOM" | "THREE_UP" | "SINGLE_CHEQUE";
 export type EntitlementKind = "FREE" | "LIFETIME";
 export type DateFormat = "MM/DD/YYYY" | "YYYY-MM-DD" | "DD/MM/YYYY";
 export type NumberingState = "VERIFIED" | "RESTORE_CONFIRMATION_REQUIRED";
@@ -26,7 +26,7 @@ export interface Address {
   city: string;
   region: string;
   postalCode: string;
-  country: "US" | "CA";
+  country: BankCountry;
 }
 
 export interface Account {
@@ -126,6 +126,8 @@ export interface CalibrationProfile {
   name: string;
   printerKey: string;
   stockKey: string;
+  globalStockProfileId?: string;
+  guidedCalibrationConfirmedAt?: string;
   layout: LayoutKind;
   printCheckNumber: boolean;
   dateFormat: DateFormat;
@@ -199,8 +201,8 @@ export interface LineElement {
 export type PrintElement = TextElement | LineElement;
 
 export interface PrintPage {
-  widthPt: 612;
-  heightPt: 792;
+  widthPt: number;
+  heightPt: number;
   elements: PrintElement[];
 }
 
@@ -216,6 +218,7 @@ export interface PrintPlan {
   accountId?: string;
   printerKey: string;
   stockKey: string;
+  stockProfileId?: string;
   startSlot: number;
   sheetIds: string[];
   pages: PrintPage[];

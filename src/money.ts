@@ -3,6 +3,23 @@ import type { SupportedLocale } from "./localization.ts";
 import type { Currency } from "./types.ts";
 
 const MAX_CENTS = 99_999_999_999;
+const ENGLISH_CURRENCY_LABELS: Record<Currency, { singular: string; plural: string }> = {
+  USD: { singular: "Dollar", plural: "Dollars" },
+  CAD: { singular: "Canadian Dollar", plural: "Canadian Dollars" },
+  AUD: { singular: "Australian Dollar", plural: "Australian Dollars" },
+  INR: { singular: "Indian Rupee", plural: "Indian Rupees" },
+  GHS: { singular: "Ghana Cedi", plural: "Ghana Cedis" },
+  KES: { singular: "Kenyan Shilling", plural: "Kenyan Shillings" },
+  GBP: { singular: "Pound Sterling", plural: "Pounds Sterling" },
+  EUR: { singular: "Euro", plural: "Euros" },
+  GMD: { singular: "Gambian Dalasi", plural: "Gambian Dalasis" },
+  BDT: { singular: "Bangladeshi Taka", plural: "Bangladeshi Taka" },
+  LKR: { singular: "Sri Lankan Rupee", plural: "Sri Lankan Rupees" },
+  JMD: { singular: "Jamaican Dollar", plural: "Jamaican Dollars" },
+  TTD: { singular: "Trinidad and Tobago Dollar", plural: "Trinidad and Tobago Dollars" },
+  BHD: { singular: "Bahraini Dinar", plural: "Bahraini Dinars" },
+  OMR: { singular: "Omani Rial", plural: "Omani Rials" },
+};
 
 export function parseAmountToCents(value: string): number {
   invariant(/^\d{1,9}(?:\.\d{1,2})?$/.test(value), "VALIDATION_ERROR", "Amount must be a positive decimal with at most two fraction digits.");
@@ -100,10 +117,15 @@ export function amountToWords(cents: number, currency: Currency, locale: Support
   const whole = Math.floor(cents / 100);
   const fraction = String(cents % 100).padStart(2, "0");
   if (locale === "fr-CA") {
-    const label = whole === 1 ? (currency === "USD" ? "dollar US" : "dollar canadien") : (currency === "USD" ? "dollars US" : "dollars canadiens");
+    const label = currency === "USD"
+      ? (whole === 1 ? "dollar US" : "dollars US")
+      : currency === "CAD"
+        ? (whole === 1 ? "dollar canadien" : "dollars canadiens")
+        : (whole === 1 ? ENGLISH_CURRENCY_LABELS[currency].singular : ENGLISH_CURRENCY_LABELS[currency].plural);
     return `${integerToFrenchWords(whole)} ${label} et ${fraction}/100`;
   }
-  const label = currency === "USD" ? "Dollars" : "Canadian Dollars";
+  const labels = ENGLISH_CURRENCY_LABELS[currency];
+  const label = whole === 1 ? labels.singular : labels.plural;
   return `${integerToEnglishWords(whole)} and ${fraction}/100 ${label}`;
 }
 

@@ -15,6 +15,13 @@ test("renders check-safe amount words at boundaries", () => {
   assert.equal(amountToWords(99999999999, "CAD"), "Nine Hundred Ninety-Nine Million Nine Hundred Ninety-Nine Thousand Nine Hundred Ninety-Nine and 99/100 Canadian Dollars");
 });
 
+test("renders explicit global cheque currency labels", () => {
+  assert.equal(amountToWords(100, "GHS"), "One and 00/100 Ghana Cedi");
+  assert.equal(amountToWords(225, "INR"), "Two and 25/100 Indian Rupees");
+  assert.equal(amountToWords(100, "BHD"), "One and 00/100 Bahraini Dinar");
+  assert.equal(amountToWords(500, "OMR"), "Five and 00/100 Omani Rials");
+});
+
 test("renders Canadian French amount words with cheque-safe grammar", () => {
   assert.equal(amountToWords(1, "CAD", "fr-CA"), "zéro dollars canadiens et 01/100");
   assert.equal(amountToWords(2_101, "CAD", "fr-CA"), "vingt et un dollars canadiens et 01/100");
