@@ -159,19 +159,22 @@ test("missing package identity fails closed even when a cached receipt exists", 
   assert.equal(subject.engine.entitlement.kind, "FREE");
 });
 
-test("free-use host decision mirrors the three-check engine boundary without charging samples or replacements", () => {
-  const free = { entitlement: "FREE", verification: "FREE", price: { formattedPrice: "$19.99", fetchedAt: "2026-09-19T12:00:00.000Z" }, messageKey: "purchase.status.free", canStartNewLivePrint: true, canResolveQueuedPrint: true } as const;
+test("free users can complete setup and preview but every live output requires Lifetime", () => {
+  const free = { entitlement: "FREE", verification: "FREE", price: { formattedPrice: "$49.99", fetchedAt: "2026-12-06T12:00:00.000Z" }, messageKey: "purchase.status.free", canStartNewLivePrint: false, canResolveQueuedPrint: true } as const;
   const sample = decidePrintAccess("SAMPLE", { freeUsageCount: 3, queuedChargeableCount: 0, isReplacement: false }, free);
   assert.equal(sample.allowed, true);
   if (sample.allowed) assert.equal(sample.basis, "UNLIMITED_NON_NEGOTIABLE");
   assert.equal(decidePrintAccess("CALIBRATION", { freeUsageCount: 3, queuedChargeableCount: 0, isReplacement: false }, free).allowed, true);
-  const third = decidePrintAccess("LIVE", { freeUsageCount: 2, queuedChargeableCount: 0, isReplacement: false }, free);
-  assert.equal(third.allowed, true);
-  if (third.allowed) assert.equal(third.remainingFreeAfterQueue, 0);
-  assert.equal(decidePrintAccess("LIVE", { freeUsageCount: 3, queuedChargeableCount: 0, isReplacement: false }, free).allowed, false);
+
+  const firstLive = decidePrintAccess("LIVE", { freeUsageCount: 0, queuedChargeableCount: 0, isReplacement: false }, free);
+  assert.deepEqual(firstLive, { allowed: false, reason: "LIFETIME_REQUIRED", messageKey: "purchase.freeLimitReached" });
   const replacement = decidePrintAccess("LIVE", { freeUsageCount: 3, queuedChargeableCount: 0, isReplacement: true }, free);
-  assert.equal(replacement.allowed, true);
-  if (replacement.allowed) assert.equal(replacement.basis, "REPLACEMENT");
+  assert.deepEqual(replacement, { allowed: false, reason: "LIFETIME_REQUIRED", messageKey: "purchase.freeLimitReached" });
+
+  const lifetime = { ...free, entitlement: "LIFETIME", verification: "STORE_VERIFIED", canStartNewLivePrint: true } as const;
+  const licensed = decidePrintAccess("LIVE", { freeUsageCount: 3, queuedChargeableCount: 0, isReplacement: false }, lifetime);
+  assert.equal(licensed.allowed, true);
+  if (licensed.allowed) assert.equal(licensed.basis, "LIFETIME");
 });
 
 test("free live output is blocked until a current Store-formatted price has been disclosed", () => {

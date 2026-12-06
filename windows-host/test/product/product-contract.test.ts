@@ -28,8 +28,8 @@ test("Store identity, add-on model and locked catalog targets are explicit", () 
   assert.equal(STORE_PRODUCT.lifetimeAddOn.productKind, "DURABLE");
   assert.equal(STORE_PRODUCT.lifetimeAddOn.duration, "NEVER_EXPIRES");
   assert.equal(STORE_PRODUCT.lifetimeAddOn.storeId, "9NMS13S9NWGH");
-  assert.deepEqual(STORE_PRODUCT.targetCatalogPrices, { US: { currency: "USD", minorUnits: 1999 }, CA: { currency: "CAD", minorUnits: 2599 } });
-  assert.equal(FREE_LIVE_CHEQUE_LIMIT, 3);
+  assert.deepEqual(STORE_PRODUCT.targetCatalogPrices, { US: { currency: "USD", minorUnits: 4999 }, CA: { currency: "CAD", minorUnits: 6999 } });
+  assert.equal(FREE_LIVE_CHEQUE_LIMIT, 0);
 });
 
 test("production packages use the exact Partner Center identity and cannot be redirected by environment variables", () => {

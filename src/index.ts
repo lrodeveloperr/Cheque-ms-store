@@ -3,6 +3,7 @@ export * from "./calibration.ts";
 export * from "./csv.ts";
 export * from "./engine.ts";
 export * from "./errors.ts";
+export * from "./global-stock-profiles.ts";
 export * from "./host-contract.ts";
 export * from "./localization.ts";
 export * from "./money.ts";

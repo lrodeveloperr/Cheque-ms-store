@@ -1,4 +1,3 @@
-import { FREE_LIVE_CHEQUE_LIMIT } from "./product-identity.ts";
 import type { CommerceSnapshot } from "./entitlement.ts";
 
 export type OutputPurpose = "SAMPLE" | "CALIBRATION" | "LIVE";
@@ -12,9 +11,7 @@ export interface LivePrintUsage {
 export type PrintAccessDecision =
   | {
       allowed: true;
-      basis: "UNLIMITED_NON_NEGOTIABLE" | "LIFETIME" | "FREE" | "REPLACEMENT";
-      remainingFreeAfterQueue?: number;
-      disclosurePrice?: string;
+      basis: "UNLIMITED_NON_NEGOTIABLE" | "LIFETIME";
     }
   | {
       allowed: false;
@@ -28,6 +25,11 @@ export type PrintAccessDecision =
         | "purchase.freeLimitReached";
     };
 
+/**
+ * Drafting, preview, sample and calibration remain available before purchase.
+ * A usable live cheque is a paid output and always requires a verified lifetime
+ * entitlement. Existing queued documents remain resolvable separately.
+ */
 export function decidePrintAccess(
   purpose: OutputPurpose,
   usage: LivePrintUsage,
@@ -39,11 +41,10 @@ export function decidePrintAccess(
   if (
     !Number.isInteger(usage.freeUsageCount) ||
     usage.freeUsageCount < 0 ||
-    usage.freeUsageCount > FREE_LIVE_CHEQUE_LIMIT ||
     !Number.isInteger(usage.queuedChargeableCount) ||
     usage.queuedChargeableCount < 0
   ) {
-    throw new Error("Invalid free-use counters");
+    throw new Error("Invalid output-use counters");
   }
   if (commerce.entitlement === "LIFETIME") {
     if (!commerce.canStartNewLivePrint) {
@@ -55,20 +56,11 @@ export function decidePrintAccess(
     }
     return { allowed: true, basis: "LIFETIME" };
   }
-  if (usage.isReplacement) {
-    return { allowed: true, basis: "REPLACEMENT" };
-  }
-  if (!commerce.canStartNewLivePrint) {
+  if (commerce.verification === "VERIFICATION_REQUIRED") {
     return {
       allowed: false,
-      reason:
-        commerce.verification === "VERIFICATION_REQUIRED"
-          ? "LICENSE_VERIFICATION_REQUIRED"
-          : "PRICE_DISCLOSURE_REQUIRED",
-      messageKey:
-        commerce.verification === "VERIFICATION_REQUIRED"
-          ? "purchase.verificationRequired"
-          : "purchase.priceRequired",
+      reason: "LICENSE_VERIFICATION_REQUIRED",
+      messageKey: "purchase.verificationRequired",
     };
   }
   if (!commerce.price?.formattedPrice) {
@@ -78,19 +70,10 @@ export function decidePrintAccess(
       messageKey: "purchase.priceRequired",
     };
   }
-  const usedOrReserved = usage.freeUsageCount + usage.queuedChargeableCount;
-  if (usedOrReserved >= FREE_LIVE_CHEQUE_LIMIT) {
-    return {
-      allowed: false,
-      reason: "LIFETIME_REQUIRED",
-      messageKey: "purchase.freeLimitReached",
-    };
-  }
   return {
-    allowed: true,
-    basis: "FREE",
-    remainingFreeAfterQueue: FREE_LIVE_CHEQUE_LIMIT - usedOrReserved - 1,
-    disclosurePrice: commerce.price.formattedPrice,
+    allowed: false,
+    reason: "LIFETIME_REQUIRED",
+    messageKey: "purchase.freeLimitReached",
   };
 }
 

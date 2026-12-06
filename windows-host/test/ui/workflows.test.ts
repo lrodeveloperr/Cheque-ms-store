@@ -8,8 +8,11 @@ import { payeesModel } from "../../src/ui/features/settings.ts";
 
 const NOW = "2026-09-19T12:00:00.000Z";
 
-async function configuredFixture() {
-  const bridge = new MemoryUiApplicationBridge({ now: () => NOW });
+async function configuredFixture(licensed = true) {
+  const commerce = licensed
+    ? { entitlement: "LIFETIME", verification: "STORE_VERIFIED", price: { formattedPrice: "$49.99", currencyCode: "USD", fetchedAt: NOW }, messageKey: "purchase.status.lifetime", canStartNewLivePrint: true, canResolveQueuedPrint: true } as const
+    : { entitlement: "FREE", verification: "FREE", price: { formattedPrice: "$49.99", currencyCode: "USD", fetchedAt: NOW }, messageKey: "purchase.status.free", canStartNewLivePrint: false, canResolveQueuedPrint: true } as const;
+  const bridge = new MemoryUiApplicationBridge({ now: () => NOW, commerce });
   const account = await bridge.createAccount({
     name: "Operating",
     companyName: "WorksBien Test",
@@ -46,8 +49,8 @@ async function configuredFixture() {
   return { bridge, account, payee, profile, session };
 }
 
-async function readyController() {
-  const fixture = await configuredFixture();
+async function readyController(licensed = true) {
+  const fixture = await configuredFixture(licensed);
   const store = new MemoryUiStateStore(fixture.session);
   const controller = new UiWorkflowController(fixture.bridge, store, { now: () => NOW });
   await controller.initialize();
@@ -178,24 +181,22 @@ test("a queued document is recovered on restart before any new cheque", async ()
   assert.equal((await restarted.recordPendingOutcome(printedCorrectly())).ok, true);
 });
 
-test("three live cheques exhaust Free while samples and calibration remain unlimited", async () => {
-  const fixture = await readyController();
-  for (let index = 0; index < 3; index++) {
-    await createAndQueue(fixture.controller, fixture.payee.id, 10_000 + index);
-    assert.equal((await fixture.controller.recordPendingOutcome(printedCorrectly())).ok, true);
-  }
-  assert.equal(fixture.bridge.snapshot().freeUsageCount, 3);
-
-  await fixture.controller.beginCheque();
-  await fixture.controller.createCheque({
+test("free users can preview the full workflow but cannot produce a usable cheque", async () => {
+  const fixture = await readyController(false);
+  assert.equal((await fixture.controller.beginCheque()).ok, true);
+  assert.equal((await fixture.controller.createCheque({
     payeeId: fixture.payee.id,
     issueDate: "2026-09-19",
     amountCents: 20_000,
-  });
-  const fourth = await fixture.controller.reviewCheque();
-  assert.equal(fourth.ok, false);
-  if (fourth.ok) throw new Error("fourth free cheque unexpectedly became printable");
-  assert.equal(fourth.code, "ENTITLEMENT_REQUIRED");
+  })).ok, true);
+  const preview = await fixture.controller.reviewCheque();
+  assert.equal(preview.ok, true);
+  assert.equal((await fixture.controller.openOutput()).ok, true);
+  const output = await fixture.controller.queueLiveOutput();
+  assert.equal(output.ok, false);
+  if (output.ok) throw new Error("free live output unexpectedly became available");
+  assert.equal(output.code, "LIFETIME_REQUIRED");
+  assert.equal(fixture.bridge.snapshot().freeUsageCount, 0);
 
   const before = fixture.bridge.snapshot();
   for (let index = 0; index < 5; index++) {

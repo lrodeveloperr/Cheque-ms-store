@@ -46,7 +46,7 @@ export function homeModel(
     pendingPrint,
     nextCheckNumber: selectedAccount?.nextCheckNumber,
     freeUsed: state.freeUsageCount,
-    freeRemaining: Math.max(0, 3 - state.freeUsageCount),
+    freeRemaining: 0,
     commerce,
     recentChecks: state.checks
       .filter((check) => check.status !== "DELETED")

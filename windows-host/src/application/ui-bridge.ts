@@ -29,6 +29,7 @@ import type {
 } from "../ui/app-model.ts";
 import type { CommerceActionResult, CommerceSnapshot } from "../product/entitlement.ts";
 import type { LaunchHostLocale } from "../product/product-identity.ts";
+import { decidePrintAccess } from "../product/print-access.ts";
 import type { PreUiApplication } from "./pre-ui-host.ts";
 
 export interface UiHostFilePort {
@@ -95,10 +96,14 @@ function unavailable<T = undefined>(key: string, code: string): UiOperationResul
 function previewEngine(state: EngineState): CheckPrinterEngine {
   let sequence = 0;
   const instant = state.audit.at(-1)?.at ?? "2026-09-19T12:00:00.000Z";
-  return new CheckPrinterEngine(state, {
+  const engine = new CheckPrinterEngine(state, {
     now: () => instant,
     newId: () => `ui-preview-${++sequence}`,
   });
+  // Preview is a non-output workflow. Give only this ephemeral clone enough
+  // authority to construct the exact plan; the durable state remains Free.
+  engine.setEntitlement({ kind: "LIFETIME", source: "TEST", verifiedAt: instant });
+  return engine;
 }
 
 function previewMetadata(job: ExactPrintJob): ExactPreviewMetadata {
@@ -370,11 +375,14 @@ export class MemoryUiApplicationBridge extends BaseUiBridge {
     this.#commerce = options.commerce ?? {
       entitlement: "FREE",
       verification: "FREE",
-      price: { formattedPrice: "$19.99", currencyCode: "USD", fetchedAt: this.#now() },
+      price: { formattedPrice: "$49.99", currencyCode: "USD", fetchedAt: this.#now() },
       messageKey: "purchase.status.free",
-      canStartNewLivePrint: true,
+      canStartNewLivePrint: false,
       canResolveQueuedPrint: true,
     };
+    if (this.#commerce.entitlement === "LIFETIME" && this.#engine.snapshot().entitlement.kind !== "LIFETIME") {
+      this.#engine.setEntitlement({ kind: "LIFETIME", source: "TEST", verifiedAt: this.#now() });
+    }
   }
 
   snapshot(): EngineState { return this.#engine.snapshot(); }
@@ -383,6 +391,22 @@ export class MemoryUiApplicationBridge extends BaseUiBridge {
   protected async mutate<T>(operation: (engine: CheckPrinterEngine) => T): Promise<T> { return operation(this.#engine); }
 
   async queueLive(input: QueueLiveInput): ReturnType<UiApplicationBridge["queueLive"]> {
+    const state = this.#engine.snapshot();
+    const selected = input.checkIds.map((id) => state.checks.find((check) => check.id === id));
+    const decision = decidePrintAccess(
+      "LIVE",
+      {
+        freeUsageCount: state.freeUsageCount,
+        queuedChargeableCount: state.checks.filter(
+          (check) => check.status === "PRINT_QUEUED" && !check.replacementForCheckId,
+        ).length,
+        isReplacement: selected.length > 0 && selected.every((check) => Boolean(check?.replacementForCheckId)),
+      },
+      this.#commerce,
+    );
+    if (!decision.allowed) {
+      return { allowed: false, reason: decision.reason, messageKey: decision.messageKey };
+    }
     try {
       const queued = this.#engine.queuePrint(
         [...input.checkIds], input.calibrationProfileId, input.printerKey, input.stockKey,

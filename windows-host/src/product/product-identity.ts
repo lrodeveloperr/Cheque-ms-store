@@ -38,12 +38,12 @@ export const STORE_PRODUCT = Object.freeze({
     duration: "NEVER_EXPIRES" as const,
   }),
   targetCatalogPrices: Object.freeze({
-    US: Object.freeze({ currency: "USD" as const, minorUnits: 1_999 }),
-    CA: Object.freeze({ currency: "CAD" as const, minorUnits: 2_599 }),
+    US: Object.freeze({ currency: "USD" as const, minorUnits: 4_999 }),
+    CA: Object.freeze({ currency: "CAD" as const, minorUnits: 6_999 }),
   }),
 });
 
-export const FREE_LIVE_CHEQUE_LIMIT = 3 as const;
+export const FREE_LIVE_CHEQUE_LIMIT = 0 as const;
 export const OFFLINE_LICENSE_GRACE_DAYS = 30 as const;
 export const PRICE_DISCLOSURE_MAX_AGE_DAYS = 30 as const;
 

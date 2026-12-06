@@ -174,7 +174,7 @@ function freeSnapshot(
     verification: "FREE",
     price,
     messageKey,
-    canStartNewLivePrint: Boolean(price),
+    canStartNewLivePrint: false,
     canResolveQueuedPrint: true,
   };
 }
