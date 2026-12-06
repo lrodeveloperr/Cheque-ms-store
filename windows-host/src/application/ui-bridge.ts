@@ -53,6 +53,7 @@ export interface UiApplicationBridge {
   archivePayee(id: string, archived?: boolean): Promise<Payee>;
   importPayees(csv: string, accountId?: string): Promise<{ created: Payee[]; skipped: number }>;
   createCalibration(input: CreateCalibrationInput): Promise<CalibrationProfile>;
+  confirmGuidedCalibration(id: string): Promise<CalibrationProfile>;
   updateCalibration(id: string, patch: Parameters<CheckPrinterEngine["updateCalibration"]>[1]): Promise<CalibrationProfile>;
   createDraft(input: CreateChequeInput): Promise<CheckRecord>;
   updateDraft(id: string, patch: Parameters<CheckPrinterEngine["updateDraft"]>[1]): Promise<CheckRecord>;
@@ -171,6 +172,9 @@ abstract class BaseUiBridge implements UiApplicationBridge {
   }
   createCalibration(input: CreateCalibrationInput): Promise<CalibrationProfile> {
     return this.mutate((engine) => engine.createCalibration(input));
+  }
+  confirmGuidedCalibration(id: string): Promise<CalibrationProfile> {
+    return this.mutate((engine) => engine.confirmGuidedCalibration(id));
   }
   updateCalibration(id: string, patch: Parameters<CheckPrinterEngine["updateCalibration"]>[1]): Promise<CalibrationProfile> {
     return this.mutate((engine) => engine.updateCalibration(id, patch));
