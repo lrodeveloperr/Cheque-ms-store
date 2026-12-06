@@ -100,7 +100,7 @@ internal static partial class Program
                 {
                     "readiness" => await ReadinessAsync(
                         context,
-                        configuredStoreId,
+                        configuredStoreId!,
                         configuredAppStoreId!,
                         configuredIdentityName,
                         configuredFamilyName,
@@ -108,10 +108,10 @@ internal static partial class Program
                         packageIdentityName!,
                         packageFamilyName!,
                         initializedHwnd),
-                    "getProduct" => await GetProductAsync(context, configuredStoreId),
-                    "getLicense" => await GetLicenseAsync(context, configuredStoreId),
+                    "getProduct" => await GetProductAsync(context, configuredStoreId!),
+                    "getLicense" => await GetLicenseAsync(context, configuredStoreId!),
                     "purchase" when initializedHwnd == 0 => Failure("WINDOW_OWNER_MISSING", false),
-                    "purchase" => await PurchaseAsync(context, configuredStoreId),
+                    "purchase" => await PurchaseAsync(context, configuredStoreId!),
                     "getOutputProduct" => await GetOutputProductAsync(context),
                     "purchaseOutput" when initializedHwnd == 0 => Failure("WINDOW_OWNER_MISSING", false),
                     "purchaseOutput" => await PurchaseOutputAsync(context, request.StoreId),
