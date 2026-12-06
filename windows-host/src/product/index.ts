@@ -7,3 +7,4 @@ export * from "./print-access.ts";
 export * from "./product-identity.ts";
 export * from "./store-bridge.ts";
 export * from "./store-process-adapter.ts";
+export * from "./output-purchase.ts";

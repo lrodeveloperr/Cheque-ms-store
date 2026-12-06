@@ -11,6 +11,7 @@ internal static partial class Program
     private const int MaxRequestsPerProcess = 32;
     private const int MaxRequestCharacters = 16_384;
     private const string ExpectedOfferToken = "lifetime_unlock";
+    private const string ExpectedOutputOfferToken = "cheque_output";
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -66,9 +67,16 @@ internal static partial class Program
                 continue;
             }
 
-            if (request is null || request.StoreId != configuredStoreId)
+            if (request is null || !ValidStoreId(request.StoreId))
             {
-                await WriteAsync(Failure("PRODUCT_NOT_FOUND", false, "STORE_ID_MISMATCH"));
+                await WriteAsync(Failure("PRODUCT_NOT_FOUND", false, "STORE_ID_INVALID"));
+                continue;
+            }
+            bool lifetimeAction =
+                request.Action is "readiness" or "getProduct" or "getLicense" or "purchase";
+            if (lifetimeAction && request.StoreId != configuredStoreId)
+            {
+                await WriteAsync(Failure("PRODUCT_NOT_FOUND", false, "LIFETIME_STORE_ID_MISMATCH"));
                 continue;
             }
 
@@ -104,6 +112,11 @@ internal static partial class Program
                     "getLicense" => await GetLicenseAsync(context, configuredStoreId),
                     "purchase" when initializedHwnd == 0 => Failure("WINDOW_OWNER_MISSING", false),
                     "purchase" => await PurchaseAsync(context, configuredStoreId),
+                    "getOutputProduct" => await GetOutputProductAsync(context),
+                    "purchaseOutput" when initializedHwnd == 0 => Failure("WINDOW_OWNER_MISSING", false),
+                    "purchaseOutput" => await PurchaseOutputAsync(context, request.StoreId),
+                    "getBalance" => await GetConsumableBalanceAsync(context, request.StoreId),
+                    "fulfillOutput" => await FulfillOutputAsync(context, request.StoreId, request.TrackingId),
                     _ => Failure("INVALID_STORE_RESPONSE", false, "ACTION_UNKNOWN")
                 };
                 await WriteAsync(response);
@@ -206,6 +219,151 @@ internal static partial class Program
                 fetchedAt = DateTimeOffset.UtcNow.ToString("O")
             },
             isInUserCollection = product.IsInUserCollection
+        });
+    }
+
+    private static async Task<BridgeResponse> GetOutputProductAsync(StoreContext context)
+    {
+        StoreProductQueryResult result = await context.GetAssociatedStoreProductsAsync(
+            new[] { "Consumable" });
+        if (result.ExtendedError is not null)
+        {
+            return MapException(result.ExtendedError);
+        }
+        StoreProduct? product = result.Products.Values.FirstOrDefault(candidate =>
+            string.Equals(candidate.InAppOfferToken, ExpectedOutputOfferToken, StringComparison.Ordinal));
+        if (product is null)
+        {
+            return Failure("PRODUCT_NOT_FOUND", false, "CHEQUE_OUTPUT_PRODUCT_MISSING");
+        }
+        if (!string.Equals(product.ProductKind, "Consumable", StringComparison.OrdinalIgnoreCase))
+        {
+            return Failure("INVALID_STORE_RESPONSE", false, "PRODUCT_NOT_STORE_MANAGED_CONSUMABLE");
+        }
+        if (string.IsNullOrWhiteSpace(product.Price.FormattedPrice))
+        {
+            return Failure("INVALID_STORE_RESPONSE", false, "FORMATTED_PRICE_MISSING");
+        }
+        return Success(new
+        {
+            storeId = product.StoreId,
+            inAppOfferToken = product.InAppOfferToken,
+            productKind = "CONSUMABLE",
+            title = product.Title,
+            price = new
+            {
+                formattedPrice = product.Price.FormattedPrice,
+                currencyCode = product.Price.CurrencyCode,
+                fetchedAt = DateTimeOffset.UtcNow.ToString("O")
+            },
+            isInUserCollection = product.IsInUserCollection
+        });
+    }
+
+    private static async Task<BridgeResponse> ValidateOutputProductAsync(
+        StoreContext context,
+        string storeId)
+    {
+        StoreProductQueryResult result = await context.GetStoreProductsAsync(
+            new[] { "Consumable" },
+            new[] { storeId });
+        if (result.ExtendedError is not null)
+        {
+            return MapException(result.ExtendedError);
+        }
+        if (!result.Products.TryGetValue(storeId, out StoreProduct? product))
+        {
+            return Failure("PRODUCT_NOT_FOUND", false);
+        }
+        if (!string.Equals(product.InAppOfferToken, ExpectedOutputOfferToken, StringComparison.Ordinal) ||
+            !string.Equals(product.ProductKind, "Consumable", StringComparison.OrdinalIgnoreCase))
+        {
+            return Failure("INVALID_STORE_RESPONSE", false, "CHEQUE_OUTPUT_PRODUCT_MISMATCH");
+        }
+        return Success(new { storeId });
+    }
+
+    private static async Task<BridgeResponse> PurchaseOutputAsync(
+        StoreContext context,
+        string storeId)
+    {
+        BridgeResponse valid = await ValidateOutputProductAsync(context, storeId);
+        if (!valid.Ok) return valid;
+        return await PurchaseAsync(context, storeId);
+    }
+
+    private static async Task<BridgeResponse> GetConsumableBalanceAsync(
+        StoreContext context,
+        string storeId)
+    {
+        BridgeResponse valid = await ValidateOutputProductAsync(context, storeId);
+        if (!valid.Ok) return valid;
+        StoreConsumableResult result = await context.GetConsumableBalanceRemainingAsync(storeId);
+        if (result.ExtendedError is not null)
+        {
+            return MapException(result.ExtendedError);
+        }
+        if (result.Status == StoreConsumableStatus.NetworkError)
+        {
+            return Failure("OFFLINE", true, "CONSUMABLE_BALANCE_NETWORK_ERROR");
+        }
+        if (result.Status == StoreConsumableStatus.ServerError)
+        {
+            return Failure("STORE_UNAVAILABLE", true, "CONSUMABLE_BALANCE_SERVER_ERROR");
+        }
+        if (result.Status != StoreConsumableStatus.Succeeded)
+        {
+            return Failure("INVALID_STORE_RESPONSE", false, "CONSUMABLE_BALANCE_STATUS_INVALID");
+        }
+        return Success(new
+        {
+            storeId,
+            balanceRemaining = result.BalanceRemaining,
+            checkedAt = DateTimeOffset.UtcNow.ToString("O")
+        });
+    }
+
+    private static async Task<BridgeResponse> FulfillOutputAsync(
+        StoreContext context,
+        string storeId,
+        string? trackingId)
+    {
+        if (!Guid.TryParse(trackingId, out Guid tracking))
+        {
+            return Failure("INVALID_STORE_RESPONSE", false, "TRACKING_ID_INVALID");
+        }
+        BridgeResponse valid = await ValidateOutputProductAsync(context, storeId);
+        if (!valid.Ok) return valid;
+        StoreConsumableResult result = await context.ReportConsumableFulfillmentAsync(
+            storeId,
+            1,
+            tracking);
+        if (result.ExtendedError is not null)
+        {
+            return MapException(result.ExtendedError);
+        }
+        if (result.Status == StoreConsumableStatus.NetworkError)
+        {
+            return Failure("OFFLINE", true, "CONSUMABLE_FULFILLMENT_NETWORK_ERROR");
+        }
+        if (result.Status == StoreConsumableStatus.ServerError)
+        {
+            return Failure("STORE_UNAVAILABLE", true, "CONSUMABLE_FULFILLMENT_SERVER_ERROR");
+        }
+        if (result.Status == StoreConsumableStatus.InsufficentQuantity)
+        {
+            return Failure("INVALID_STORE_RESPONSE", false, "CONSUMABLE_BALANCE_INSUFFICIENT");
+        }
+        if (result.Status != StoreConsumableStatus.Succeeded)
+        {
+            return Failure("INVALID_STORE_RESPONSE", false, "CONSUMABLE_FULFILLMENT_STATUS_INVALID");
+        }
+        return Success(new
+        {
+            storeId,
+            trackingId = result.TrackingId.ToString(),
+            balanceRemaining = result.BalanceRemaining,
+            completedAt = DateTimeOffset.UtcNow.ToString("O")
         });
     }
 
@@ -315,7 +473,11 @@ internal static partial class Program
         await Console.Out.FlushAsync();
     }
 
-    private sealed record BridgeRequest(string Action, string StoreId, long Hwnd = 0);
+    private sealed record BridgeRequest(
+        string Action,
+        string StoreId,
+        long Hwnd = 0,
+        string? TrackingId = null);
     private sealed record BridgeResponse(
         bool Ok,
         object? Value,

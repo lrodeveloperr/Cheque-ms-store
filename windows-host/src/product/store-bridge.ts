@@ -41,6 +41,23 @@ export interface DurableStoreProduct {
   isInUserCollection: boolean;
 }
 
+export type ChequeOutputStoreProduct = DurableStoreProduct & {
+  productKind: "CONSUMABLE";
+};
+
+export interface StoreConsumableBalance {
+  storeId: string;
+  balanceRemaining: number;
+  checkedAt: string;
+}
+
+export interface StoreConsumableFulfillment {
+  storeId: string;
+  trackingId: string;
+  balanceRemaining: number;
+  completedAt: string;
+}
+
 export interface DurableStoreLicense {
   storeId: string;
   inAppOfferToken: string;
@@ -84,6 +101,17 @@ export interface NativeStoreContextBridge {
   requestLifetimePurchase(
     addOnStoreId: string,
   ): Promise<StoreCallResult<StorePurchaseOutcome>>;
+  getChequeOutputProduct(): Promise<StoreCallResult<ChequeOutputStoreProduct>>;
+  requestChequeOutputPurchase(
+    addOnStoreId: string,
+  ): Promise<StoreCallResult<StorePurchaseOutcome>>;
+  getChequeOutputBalance(
+    addOnStoreId: string,
+  ): Promise<StoreCallResult<StoreConsumableBalance>>;
+  reportChequeOutputFulfillment(
+    addOnStoreId: string,
+    trackingId: string,
+  ): Promise<StoreCallResult<StoreConsumableFulfillment>>;
 }
 
 export type BridgePurpose = "READ" | "PURCHASE";
@@ -153,4 +181,52 @@ export function validateDurableLicense(
     };
   }
   return { ok: true, value: license };
+}
+
+
+export function validateChequeOutputProduct(
+  product: ChequeOutputStoreProduct,
+): StoreCallResult<ChequeOutputStoreProduct> {
+  if (
+    product.inAppOfferToken !== STORE_PRODUCT.chequeOutput.inAppOfferToken ||
+    product.productKind !== STORE_PRODUCT.chequeOutput.productKind ||
+    !/^[A-Z0-9]{12}$/i.test(product.storeId) ||
+    product.price.formattedPrice.trim().length === 0 ||
+    !Number.isFinite(Date.parse(product.price.fetchedAt))
+  ) {
+    return { ok: false, code: "INVALID_STORE_RESPONSE", retryable: false };
+  }
+  return { ok: true, value: product };
+}
+
+export function validateConsumableBalance(
+  balance: StoreConsumableBalance,
+  storeId: string,
+): StoreCallResult<StoreConsumableBalance> {
+  if (
+    balance.storeId !== storeId ||
+    !Number.isSafeInteger(balance.balanceRemaining) ||
+    balance.balanceRemaining < 0 ||
+    !Number.isFinite(Date.parse(balance.checkedAt))
+  ) {
+    return { ok: false, code: "INVALID_STORE_RESPONSE", retryable: false };
+  }
+  return { ok: true, value: balance };
+}
+
+export function validateConsumableFulfillment(
+  fulfillment: StoreConsumableFulfillment,
+  storeId: string,
+  trackingId: string,
+): StoreCallResult<StoreConsumableFulfillment> {
+  if (
+    fulfillment.storeId !== storeId ||
+    fulfillment.trackingId.toLocaleLowerCase("en-US") !== trackingId.toLocaleLowerCase("en-US") ||
+    !Number.isSafeInteger(fulfillment.balanceRemaining) ||
+    fulfillment.balanceRemaining < 0 ||
+    !Number.isFinite(Date.parse(fulfillment.completedAt))
+  ) {
+    return { ok: false, code: "INVALID_STORE_RESPONSE", retryable: false };
+  }
+  return { ok: true, value: fulfillment };
 }

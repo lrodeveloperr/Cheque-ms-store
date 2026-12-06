@@ -18,13 +18,19 @@ export class OneShotStoreProcessTransport implements JsonLineStoreTransport {
     this.#identity = structuredClone(identity);
   }
 
-  request(value: {
-    action: "readiness" | "getProduct" | "getLicense" | "purchase";
-    storeId: string;
-    hwnd: number;
-  }): Promise<unknown> {
-    if (value.storeId !== this.#identity.lifetimeAddOnStoreId) {
-      return Promise.reject(new Error("The requested Store ID is not the configured Lifetime add-on."));
+  request(value: Parameters<JsonLineStoreTransport["request"]>[0]): Promise<unknown> {
+    const lifetimeAction =
+      value.action === "readiness" ||
+      value.action === "getProduct" ||
+      value.action === "getLicense" ||
+      value.action === "purchase";
+    const outputDiscovery = value.action === "getOutputProduct";
+    if (
+      (lifetimeAction && value.storeId !== this.#identity.lifetimeAddOnStoreId) ||
+      (outputDiscovery && value.storeId !== this.#identity.appStoreId) ||
+      (!lifetimeAction && !outputDiscovery && !/^[A-Z0-9]{12}$/iu.test(value.storeId))
+    ) {
+      return Promise.reject(new Error("The requested Store product is not valid for this bridge action."));
     }
     return new Promise((resolve, reject) => {
       const child = spawn(this.#executablePath, [], {
@@ -39,7 +45,10 @@ export class OneShotStoreProcessTransport implements JsonLineStoreTransport {
           WORKSBIEN_PUBLISHER_SUBJECT: this.#identity.publisherSubject,
         },
       });
-      const timeoutMs = value.action === "purchase" ? 5 * 60_000 : 30_000;
+      const timeoutMs =
+        value.action === "purchase" || value.action === "purchaseOutput"
+          ? 5 * 60_000
+          : 30_000;
       const timer = setTimeout(() => {
         child.kill();
         reject(new Error("The Microsoft Store bridge timed out."));

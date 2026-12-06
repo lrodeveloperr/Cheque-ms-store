@@ -1,5 +1,6 @@
 import type { PartnerCenterIdentity } from "./product-identity.ts";
 import type {
+  ChequeOutputStoreProduct,
   DurableStoreLicense,
   DurableStoreProduct,
   NativeStoreContextBridge,
@@ -7,13 +8,24 @@ import type {
   StoreCallResult,
   StoreFailureCode,
   StorePurchaseOutcome,
+  StoreConsumableBalance,
+  StoreConsumableFulfillment,
 } from "./store-bridge.ts";
 
 export interface JsonLineStoreTransport {
   request(value: {
-    action: "readiness" | "getProduct" | "getLicense" | "purchase";
+    action:
+      | "readiness"
+      | "getProduct"
+      | "getLicense"
+      | "purchase"
+      | "getOutputProduct"
+      | "purchaseOutput"
+      | "getBalance"
+      | "fulfillOutput";
     storeId: string;
     hwnd: number;
+    trackingId?: string;
   }): Promise<unknown>;
 }
 
@@ -68,6 +80,7 @@ export class StoreProcessAdapter implements NativeStoreContextBridge {
   readonly #transport: JsonLineStoreTransport;
   readonly #options: ProcessAdapterOptions;
   #nativeReadiness?: StoreBridgeReadiness;
+  #outputStoreId?: string;
 
   constructor(transport: JsonLineStoreTransport, options: ProcessAdapterOptions) {
     this.#transport = transport;
@@ -228,15 +241,138 @@ export class StoreProcessAdapter implements NativeStoreContextBridge {
     };
   }
 
+  async getChequeOutputProduct(): Promise<StoreCallResult<ChequeOutputStoreProduct>> {
+    const raw = await this.#call("getOutputProduct", this.#options.identity.appStoreId, false);
+    const failed = failure(raw);
+    if (failed) return failed;
+    const value = processValue(raw);
+    if (
+      !record(value) ||
+      typeof value.storeId !== "string" ||
+      typeof value.inAppOfferToken !== "string" ||
+      value.productKind !== "CONSUMABLE" ||
+      typeof value.title !== "string" ||
+      typeof value.isInUserCollection !== "boolean" ||
+      !record(value.price) ||
+      typeof value.price.formattedPrice !== "string" ||
+      typeof value.price.fetchedAt !== "string"
+    ) return invalid();
+    this.#outputStoreId = value.storeId;
+    return {
+      ok: true,
+      value: {
+        storeId: value.storeId,
+        inAppOfferToken: value.inAppOfferToken,
+        productKind: "CONSUMABLE",
+        title: value.title,
+        price: {
+          formattedPrice: value.price.formattedPrice,
+          currencyCode: typeof value.price.currencyCode === "string" ? value.price.currencyCode : undefined,
+          fetchedAt: value.price.fetchedAt,
+        },
+        isInUserCollection: value.isInUserCollection,
+      },
+    };
+  }
+
+  async requestChequeOutputPurchase(
+    addOnStoreId: string,
+  ): Promise<StoreCallResult<StorePurchaseOutcome>> {
+    const raw = await this.#call("purchaseOutput", addOnStoreId, true);
+    return this.#purchaseOutcome(raw);
+  }
+
+  async getChequeOutputBalance(
+    addOnStoreId: string,
+  ): Promise<StoreCallResult<StoreConsumableBalance>> {
+    const raw = await this.#call("getBalance", addOnStoreId, false);
+    const failed = failure(raw);
+    if (failed) return failed;
+    const value = processValue(raw);
+    if (
+      !record(value) ||
+      typeof value.storeId !== "string" ||
+      typeof value.balanceRemaining !== "number" ||
+      typeof value.checkedAt !== "string"
+    ) return invalid();
+    return {
+      ok: true,
+      value: {
+        storeId: value.storeId,
+        balanceRemaining: value.balanceRemaining,
+        checkedAt: value.checkedAt,
+      },
+    };
+  }
+
+  async reportChequeOutputFulfillment(
+    addOnStoreId: string,
+    trackingId: string,
+  ): Promise<StoreCallResult<StoreConsumableFulfillment>> {
+    const raw = await this.#call("fulfillOutput", addOnStoreId, false, trackingId);
+    const failed = failure(raw);
+    if (failed) return failed;
+    const value = processValue(raw);
+    if (
+      !record(value) ||
+      typeof value.storeId !== "string" ||
+      typeof value.trackingId !== "string" ||
+      typeof value.balanceRemaining !== "number" ||
+      typeof value.completedAt !== "string"
+    ) return invalid();
+    return {
+      ok: true,
+      value: {
+        storeId: value.storeId,
+        trackingId: value.trackingId,
+        balanceRemaining: value.balanceRemaining,
+        completedAt: value.completedAt,
+      },
+    };
+  }
+
+  #purchaseOutcome(raw: unknown): StoreCallResult<StorePurchaseOutcome> {
+    const failed = failure(raw);
+    if (failed) return failed;
+    const value = processValue(raw);
+    if (
+      !record(value) ||
+      typeof value.status !== "string" ||
+      typeof value.completedAt !== "string" ||
+      !["SUCCEEDED", "ALREADY_PURCHASED", "NOT_PURCHASED", "USER_CANCELLED"].includes(value.status)
+    ) return invalid();
+    return {
+      ok: true,
+      value: {
+        status: value.status as StorePurchaseOutcome["status"],
+        completedAt: value.completedAt,
+      },
+    };
+  }
+
   async #call(
-    action: "getProduct" | "getLicense" | "purchase",
+    action:
+      | "getProduct"
+      | "getLicense"
+      | "purchase"
+      | "getOutputProduct"
+      | "purchaseOutput"
+      | "getBalance"
+      | "fulfillOutput",
     storeId: string,
     needsHwnd: boolean,
+    trackingId?: string,
   ): Promise<unknown> {
     if (!this.#nativeReadiness?.packaged || !this.#nativeReadiness.storeAssociated) {
       return { ok: false, code: "PACKAGE_IDENTITY_MISSING", retryable: false };
     }
-    if (storeId !== this.#options.identity.lifetimeAddOnStoreId) {
+    const lifetimeAction = action === "getProduct" || action === "getLicense" || action === "purchase";
+    const outputDiscovery = action === "getOutputProduct";
+    if (
+      (lifetimeAction && storeId !== this.#options.identity.lifetimeAddOnStoreId) ||
+      (outputDiscovery && storeId !== this.#options.identity.appStoreId) ||
+      (!lifetimeAction && !outputDiscovery && storeId !== this.#outputStoreId)
+    ) {
       return { ok: false, code: "PRODUCT_NOT_FOUND", retryable: false };
     }
     if (needsHwnd && (!Number.isSafeInteger(this.#options.hwnd) || this.#options.hwnd <= 0)) {
@@ -247,6 +383,7 @@ export class StoreProcessAdapter implements NativeStoreContextBridge {
         action,
         storeId,
         hwnd: needsHwnd ? this.#options.hwnd : 0,
+        ...(trackingId ? { trackingId } : {}),
       });
     } catch {
       return { ok: false, code: "STORE_UNAVAILABLE", retryable: true };

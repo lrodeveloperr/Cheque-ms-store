@@ -66,6 +66,10 @@ class FakeBridge implements NativeStoreContextBridge {
   async getLifetimeProduct() { return structuredClone(this.productResult); }
   async getLifetimeLicense() { return structuredClone(this.licenseResult); }
   async requestLifetimePurchase() { return structuredClone(this.purchaseResult); }
+  async getChequeOutputProduct() { return { ok: false, code: "PRODUCT_NOT_FOUND", retryable: false } as const; }
+  async requestChequeOutputPurchase() { return { ok: false, code: "PRODUCT_NOT_FOUND", retryable: false } as const; }
+  async getChequeOutputBalance() { return { ok: false, code: "PRODUCT_NOT_FOUND", retryable: false } as const; }
+  async reportChequeOutputFulfillment() { return { ok: false, code: "PRODUCT_NOT_FOUND", retryable: false } as const; }
 }
 
 function setup(nowValue = "2026-09-19T12:00:00.000Z", price = "$19.99") {

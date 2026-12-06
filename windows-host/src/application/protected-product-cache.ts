@@ -8,11 +8,16 @@ import type {
 } from "../product/entitlement.ts";
 import { atomicWriteBytes } from "../platform/atomic-file.ts";
 import type { SafeStoragePort } from "../platform/contracts.ts";
+import {
+  validAuthorizationLedger,
+  type ChequeOutputAuthorizationLedger,
+  type ChequeOutputAuthorizationStore,
+} from "../product/output-purchase.ts";
 
 interface ProtectedEnvelope {
   format: "WORKSBIEN-DPAPI-PRODUCT-CACHE";
   version: 1;
-  recordType: "LIFETIME_RECEIPT" | "PRODUCT_PRICE";
+  recordType: "LIFETIME_RECEIPT" | "PRODUCT_PRICE" | "CHEQUE_OUTPUT_AUTHORIZATIONS";
   ciphertext: string;
 }
 
@@ -48,6 +53,11 @@ const receiptValidator: Validator<LifetimeReceiptCache> = (
   instant(value.lastVerifiedAt) &&
   instant(value.lastSeenAt) &&
   (value.price === undefined || price(value.price));
+
+const authorizationValidator: Validator<ChequeOutputAuthorizationLedger> = (
+  value,
+): value is ChequeOutputAuthorizationLedger =>
+  validAuthorizationLedger(value as ChequeOutputAuthorizationLedger | undefined);
 
 const priceValidator: Validator<ProductPriceCache> = (
   value,
@@ -134,7 +144,11 @@ class ProtectedJsonFile<T> {
 export function createProtectedProductCacheStores(
   dataDirectory: string,
   safeStorage: SafeStoragePort,
-): { receiptStore: EntitlementCacheStore; priceStore: PriceCacheStore } {
+): {
+  receiptStore: EntitlementCacheStore;
+  priceStore: PriceCacheStore;
+  outputAuthorizationStore: ChequeOutputAuthorizationStore;
+} {
   return {
     receiptStore: new ProtectedJsonFile(
       join(dataDirectory, "lifetime-receipt.dpapi"),
@@ -147,6 +161,12 @@ export function createProtectedProductCacheStores(
       "PRODUCT_PRICE",
       safeStorage,
       priceValidator,
+    ),
+    outputAuthorizationStore: new ProtectedJsonFile(
+      join(dataDirectory, "cheque-output-authorizations.dpapi"),
+      "CHEQUE_OUTPUT_AUTHORIZATIONS",
+      safeStorage,
+      authorizationValidator,
     ),
   };
 }

@@ -6,23 +6,28 @@ export interface LivePrintUsage {
   freeUsageCount: number;
   queuedChargeableCount: number;
   isReplacement: boolean;
+  hasPurchasedOutput?: boolean;
 }
 
 export type PrintAccessDecision =
   | {
       allowed: true;
-      basis: "UNLIMITED_NON_NEGOTIABLE" | "LIFETIME";
+      basis: "UNLIMITED_NON_NEGOTIABLE" | "LIFETIME" | "CHEQUE_PURCHASE";
     }
   | {
       allowed: false;
       reason:
         | "PRICE_DISCLOSURE_REQUIRED"
         | "LICENSE_VERIFICATION_REQUIRED"
-        | "LIFETIME_REQUIRED";
+        | "LIFETIME_REQUIRED"
+        | "PURCHASE_CANCELLED"
+        | "STORE_UNAVAILABLE";
       messageKey:
         | "purchase.priceRequired"
         | "purchase.verificationRequired"
-        | "purchase.freeLimitReached";
+        | "purchase.freeLimitReached"
+        | "purchase.cancelled"
+        | "purchase.failed";
     };
 
 /**
@@ -55,6 +60,9 @@ export function decidePrintAccess(
       };
     }
     return { allowed: true, basis: "LIFETIME" };
+  }
+  if (usage.hasPurchasedOutput) {
+    return { allowed: true, basis: "CHEQUE_PURCHASE" };
   }
   if (commerce.verification === "VERIFICATION_REQUIRED") {
     return {

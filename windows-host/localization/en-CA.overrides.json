@@ -37,7 +37,7 @@
   "restore.confirmNumbers": "Before printing again, confirm the next number on each account's physical stock.",
   "restore.freeConservative": "A restored backup cannot prove how many free cheques were printed afterward. Free printing is therefore unavailable until Lifetime Unlock is restored or purchased.",
   "purchase.summary": "Print unlimited real cheques with a one-time purchase. No subscription and no ads.",
-  "purchase.freeDisclosure": "The first 3 real cheques are free. Samples and calibration sheets do not count.",
+  "purchase.freeDisclosure": "Draft and preview are free. A usable cheque output requires payment.",
   "purchase.status.verificationRequired": "Connect to Microsoft Store to verify Lifetime Unlock before starting another real cheque.",
   "purchase.freeLimitReached": "You have used the 3 free real cheques. Buy Lifetime Unlock to print more.",
   "purchase.priceRequired": "Connect once so Microsoft Store can show the current price before a free real cheque is used.",

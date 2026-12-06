@@ -24,6 +24,7 @@ import type { PartnerCenterIdentity } from "../product/product-identity.ts";
 import type { LaunchHostLocale } from "../product/product-identity.ts";
 import { decidePrintAccess, type PrintAccessDecision } from "../product/print-access.ts";
 import { StoreProcessAdapter } from "../product/store-process-adapter.ts";
+import { ChequeOutputPurchaseCoordinator } from "../product/output-purchase.ts";
 import { createProtectedProductCacheStores } from "./protected-product-cache.ts";
 import { OneShotStoreProcessTransport } from "./store-process-transport.ts";
 
@@ -47,6 +48,7 @@ export interface PreUiHostOptions {
 export class PreUiApplication {
   readonly services: WindowsHostServices;
   readonly commerce: LifetimeEntitlementCoordinator;
+  readonly outputCommerce: ChequeOutputPurchaseCoordinator;
   readonly catalogs: MessageCatalogs;
   readonly #session: PlatformSession;
   readonly #engineHolder: { current: CheckPrinterEngine };
@@ -56,12 +58,14 @@ export class PreUiApplication {
     services: WindowsHostServices;
     engineHolder: { current: CheckPrinterEngine };
     commerce: LifetimeEntitlementCoordinator;
+    outputCommerce: ChequeOutputPurchaseCoordinator;
     catalogs: MessageCatalogs;
     session: PlatformSession;
   }) {
     this.services = options.services;
     this.#engineHolder = options.engineHolder;
     this.commerce = options.commerce;
+    this.outputCommerce = options.outputCommerce;
     this.catalogs = options.catalogs;
     this.#session = options.session;
   }
@@ -70,21 +74,34 @@ export class PreUiApplication {
     return this.#engineHolder.current;
   }
 
-  async initializeCommerce(): Promise<ReturnType<LifetimeEntitlementCoordinator["snapshot"]>> {
+  commerceSnapshot(): CommerceSnapshot {
+    const lifetime = this.commerce.snapshot();
+    const output = this.outputCommerce.snapshot();
+    return {
+      ...lifetime,
+      price: output.price,
+      canStartNewLivePrint:
+        lifetime.entitlement === "LIFETIME"
+          ? lifetime.canStartNewLivePrint
+          : output.available,
+    };
+  }
+
+  async initializeCommerce(): Promise<CommerceSnapshot> {
     return this.#runExclusive(async () => {
       const before = this.#session.state.revision;
-      const result = await this.commerce.initialize();
+      await Promise.all([this.commerce.initialize(), this.outputCommerce.initialize()]);
       await this.#persistEntitlementChange(before);
-      return result;
+      return this.commerceSnapshot();
     });
   }
 
-  async refreshCommerce(): Promise<ReturnType<LifetimeEntitlementCoordinator["snapshot"]>> {
+  async refreshCommerce(): Promise<CommerceSnapshot> {
     return this.#runExclusive(async () => {
       const before = this.#session.state.revision;
-      const result = await this.commerce.refresh();
+      await Promise.all([this.commerce.refresh(), this.outputCommerce.refresh()]);
       await this.#persistEntitlementChange(before);
-      return result;
+      return this.commerceSnapshot();
     });
   }
 
@@ -129,6 +146,29 @@ export class PreUiApplication {
         if (!check) throw new Error(`Unknown cheque: ${id}`);
         return check;
       });
+      const chargeKeys = this.#chargeKeys(state, input.checkIds);
+      const lifetime = this.commerce.snapshot().entitlement === "LIFETIME";
+      const authorization = await this.outputCommerce.authorize(chargeKeys, lifetime);
+      if (authorization.status === "CANCELLED") {
+        return {
+          allowed: false,
+          decision: {
+            allowed: false,
+            reason: "PURCHASE_CANCELLED",
+            messageKey: "purchase.cancelled",
+          },
+        };
+      }
+      if (authorization.status === "FAILED") {
+        return {
+          allowed: false,
+          decision: {
+            allowed: false,
+            reason: "STORE_UNAVAILABLE",
+            messageKey: "purchase.failed",
+          },
+        };
+      }
       const decision = decidePrintAccess(
         "LIVE",
         {
@@ -139,8 +179,10 @@ export class PreUiApplication {
           isReplacement:
             selected.length > 0 &&
             selected.every((check) => Boolean(check.replacementForCheckId)),
+          hasPurchasedOutput:
+            authorization.status === "AUTHORIZED",
         },
-        this.commerce.snapshot(),
+        this.commerceSnapshot(),
       );
       if (!decision.allowed) return { allowed: false, decision };
       const queued = await this.#session.queuePrint(input, state.revision);
@@ -152,6 +194,33 @@ export class PreUiApplication {
         attemptIds: queued.attemptIds,
       };
     });
+  }
+
+  async completePaidOutput(checkIds: readonly string[]): Promise<void> {
+    const state = this.engine.snapshot();
+    const chargeKeys = this.#chargeKeys(state, checkIds);
+    const lifetime = this.commerce.snapshot().entitlement === "LIFETIME";
+    // A failed Store acknowledgement leaves the DPAPI-protected authorization
+    // in place so the same tracking ID can be retried idempotently.
+    await this.outputCommerce.fulfill(chargeKeys, lifetime);
+  }
+
+  #chargeKeys(state: ReturnType<CheckPrinterEngine["snapshot"]>, checkIds: readonly string[]): string[] {
+    const checks = new Map(state.checks.map((check) => [check.id, check]));
+    const roots = checkIds.map((checkId) => {
+      let current = checks.get(checkId);
+      if (!current) throw new Error(`Unknown cheque: ${checkId}`);
+      const seen = new Set<string>();
+      while (current.replacementForCheckId) {
+        if (seen.has(current.id)) throw new Error("Cheque replacement lineage contains a cycle.");
+        seen.add(current.id);
+        const parent = checks.get(current.replacementForCheckId);
+        if (!parent) break;
+        current = parent;
+      }
+      return current.id;
+    });
+    return [...new Set(roots)];
   }
 
   async commit(expectedRevision = this.#session.state.revision): Promise<void> {
@@ -236,10 +305,16 @@ export async function openPreUiApplication(
       },
       { now: options.now },
     );
+    const outputCommerce = new ChequeOutputPurchaseCoordinator(
+      bridge,
+      caches.outputAuthorizationStore,
+      { now: options.now },
+    );
     return new PreUiApplication({
       services,
       engineHolder,
       commerce,
+      outputCommerce,
       catalogs: await loadHostCatalogs(),
       session,
     });

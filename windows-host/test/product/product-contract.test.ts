@@ -28,7 +28,12 @@ test("Store identity, add-on model and locked catalog targets are explicit", () 
   assert.equal(STORE_PRODUCT.lifetimeAddOn.productKind, "DURABLE");
   assert.equal(STORE_PRODUCT.lifetimeAddOn.duration, "NEVER_EXPIRES");
   assert.equal(STORE_PRODUCT.lifetimeAddOn.storeId, "9NMS13S9NWGH");
-  assert.deepEqual(STORE_PRODUCT.targetCatalogPrices, { US: { currency: "USD", minorUnits: 4999 }, CA: { currency: "CAD", minorUnits: 6999 } });
+  assert.equal(STORE_PRODUCT.chequeOutput.inAppOfferToken, "cheque_output");
+  assert.equal(STORE_PRODUCT.chequeOutput.productKind, "CONSUMABLE");
+  assert.equal(STORE_PRODUCT.chequeOutput.unitsPerPurchase, 1);
+  assert.deepEqual(STORE_PRODUCT.chequeOutput.targetCatalogPrices, {
+    US: { currency: "USD", minorUnits: 299 },
+  });
   assert.equal(FREE_LIVE_CHEQUE_LIMIT, 0);
 });
 

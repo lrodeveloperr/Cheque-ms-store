@@ -10,8 +10,8 @@ const NOW = "2026-09-19T12:00:00.000Z";
 
 async function configuredFixture(licensed = true) {
   const commerce = licensed
-    ? { entitlement: "LIFETIME", verification: "STORE_VERIFIED", price: { formattedPrice: "$49.99", currencyCode: "USD", fetchedAt: NOW }, messageKey: "purchase.status.lifetime", canStartNewLivePrint: true, canResolveQueuedPrint: true } as const
-    : { entitlement: "FREE", verification: "FREE", price: { formattedPrice: "$49.99", currencyCode: "USD", fetchedAt: NOW }, messageKey: "purchase.status.free", canStartNewLivePrint: false, canResolveQueuedPrint: true } as const;
+    ? { entitlement: "LIFETIME", verification: "STORE_VERIFIED", price: { formattedPrice: "$2.99", currencyCode: "USD", fetchedAt: NOW }, messageKey: "purchase.status.lifetime", canStartNewLivePrint: true, canResolveQueuedPrint: true } as const
+    : { entitlement: "FREE", verification: "FREE", price: { formattedPrice: "$2.99", currencyCode: "USD", fetchedAt: NOW }, messageKey: "purchase.status.free", canStartNewLivePrint: false, canResolveQueuedPrint: true } as const;
   const bridge = new MemoryUiApplicationBridge({ now: () => NOW, commerce });
   const account = await bridge.createAccount({
     name: "Operating",

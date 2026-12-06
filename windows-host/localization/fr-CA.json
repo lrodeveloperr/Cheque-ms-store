@@ -122,7 +122,7 @@
   "restore.success": "La sauvegarde a été restaurée et vérifiée.",
   "purchase.title": "Déverrouillage à vie",
   "purchase.summary": "Imprimez un nombre illimité de vrais chèques grâce à un achat unique. Aucun abonnement et aucune publicité.",
-  "purchase.freeDisclosure": "Les 3 premiers vrais chèques sont gratuits. Les spécimens et les feuilles de calibrage ne comptent pas.",
+  "purchase.freeDisclosure": "La saisie et l’aperçu sont gratuits. Une sortie de chèque utilisable exige un paiement.",
   "purchase.price": "Achat unique : {price}",
   "purchase.microsoft": "Le paiement et la licence sont gérés par le Microsoft Store.",
   "purchase.noRenewal": "Il ne s’agit pas d’un abonnement. Aucun renouvellement ne sera effectué.",
@@ -542,5 +542,14 @@
   "ui.notAvailable.fileExport": "L’exportation de fichiers n’est pas disponible dans cette version d’essai.",
   "ui.notAvailable.backup": "La création de sauvegardes n’est pas disponible dans cette version d’essai.",
   "ui.notAvailable.restore": "La restauration de sauvegardes n’est pas disponible dans cette version d’essai.",
-  "ui.register.exportSuccess": "Le registre a été exporté."
+  "ui.register.exportSuccess": "Le registre a été exporté.",
+  "action.payPerCheque": "Imprimer ou enregistrer ce chèque — {price}",
+  "dashboard.metric.outputPrice": "Chèque terminé",
+  "purchase.afterPreview": "Facturé uniquement à la sortie finale",
+  "purchase.outputTitle": "Payez seulement lorsque le chèque est prêt",
+  "purchase.outputSummary": "La saisie, l’aperçu et l’étalonnage sont gratuits. Chaque chèque finalisé fait l’objet d’un petit achat séparé.",
+  "purchase.outputPrice": "{price} par chèque finalisé",
+  "purchase.zeroFreeOutput": "La saisie et l’aperçu sont gratuits; le paiement est requis pour obtenir une sortie utilisable.",
+  "purchase.sameChequeRetry": "En cas d’échec d’impression, le même chèque peut être réessayé sans nouveau paiement.",
+  "purchase.legacyLifetime": "Votre achat à vie existant reste entièrement valable."
 }

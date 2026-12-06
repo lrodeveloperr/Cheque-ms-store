@@ -309,7 +309,13 @@ export class UiWorkflowController {
       if (!this.#liveJob) return this.#fail("BLOCKED", "ui.route.queuedJobRequired", "QUEUED_JOB_REQUIRED");
       const result = await this.#bridge.saveLivePdf(this.#liveJob, destinationPath);
       if (!result.ok) return result;
-      this.#session = { ...this.#session, route: "PRINT_OUTCOME" };
+      this.#liveJob = undefined;
+      this.#preview = undefined;
+      this.#session = {
+        ...this.#session,
+        route: "CHEQUE_SUCCESS",
+        lastCompletedCheckId: this.#session.activeDraftId,
+      };
       return result.value;
     });
   }

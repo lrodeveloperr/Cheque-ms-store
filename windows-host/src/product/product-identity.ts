@@ -31,15 +31,20 @@ export const STORE_PRODUCT = Object.freeze({
   packageDisplayName: "Check Printer & Check Writer",
   publisherDisplayName: "WorksBien Studios Inc.",
   packageIdentityNamePlaceholder: "WorksBienStudios.CheckPrinterCheckWriter",
+  /** Existing purchasers keep this non-expiring entitlement. It is not the new-user offer. */
   lifetimeAddOn: Object.freeze({
     inAppOfferToken: "lifetime_unlock",
     storeId: PRODUCTION_PARTNER_CENTER_CONFIG.lifetimeAddOnStoreId,
     productKind: "DURABLE" as const,
     duration: "NEVER_EXPIRES" as const,
   }),
-  targetCatalogPrices: Object.freeze({
-    US: Object.freeze({ currency: "USD" as const, minorUnits: 4_999 }),
-    CA: Object.freeze({ currency: "CAD" as const, minorUnits: 6_999 }),
+  chequeOutput: Object.freeze({
+    inAppOfferToken: "cheque_output",
+    productKind: "CONSUMABLE" as const,
+    unitsPerPurchase: 1 as const,
+    targetCatalogPrices: Object.freeze({
+      US: Object.freeze({ currency: "USD" as const, minorUnits: 299 }),
+    }),
   }),
 });
 

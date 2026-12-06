@@ -122,7 +122,7 @@
   "restore.success": "Backup restored and verified.",
   "purchase.title": "Lifetime Unlock",
   "purchase.summary": "Print unlimited real checks with a one-time purchase. No subscription and no ads.",
-  "purchase.freeDisclosure": "The first 3 real checks are free. Samples and calibration sheets do not count.",
+  "purchase.freeDisclosure": "Draft and preview are free. A usable cheque output requires payment.",
   "purchase.price": "One-time purchase: {price}",
   "purchase.microsoft": "Payment and licensing are handled by Microsoft Store.",
   "purchase.noRenewal": "This is not a subscription. It does not renew.",
@@ -542,5 +542,14 @@
   "ui.notAvailable.fileExport": "File export is not available in this test build.",
   "ui.notAvailable.backup": "Backup creation is not available in this test build.",
   "ui.notAvailable.restore": "Backup restoration is not available in this test build.",
-  "ui.register.exportSuccess": "Register exported successfully."
+  "ui.register.exportSuccess": "Register exported successfully.",
+  "action.payPerCheque": "Print or save this cheque — {price}",
+  "dashboard.metric.outputPrice": "Completed cheque",
+  "purchase.afterPreview": "Charged only at final output",
+  "purchase.outputTitle": "Pay only when a cheque is ready",
+  "purchase.outputSummary": "Draft, preview and calibrate for free. Each completed cheque output is a separate small purchase.",
+  "purchase.outputPrice": "{price} per completed cheque",
+  "purchase.zeroFreeOutput": "Draft and preview for free; payment is required for usable output.",
+  "purchase.sameChequeRetry": "A failed print can retry the same cheque without another charge.",
+  "purchase.legacyLifetime": "Your existing lifetime purchase remains fully honoured."
 }

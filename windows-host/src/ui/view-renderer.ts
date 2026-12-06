@@ -158,7 +158,7 @@ function renderHome(model: HomeViewModel, localizer: UiLocalizer): string {
     <article class="metric-card"><span>${t(localizer, "dashboard.metric.nextNumber", "Next physical number")}</span><strong>${escapeHtml(model.nextCheckNumber ?? "—")}</strong><small>${escapeHtml(account?.currency ?? "")}</small></article>
     <article class="metric-card"><span>${t(localizer, "dashboard.metric.printer", "Printer")}</span><strong>${profile ? t(localizer, "printer.available", "Available") : "—"}</strong><small>${escapeHtml(profile?.printerKey ?? t(localizer, "action.choosePrinter", "Choose printer"))}</small></article>
     <article class="metric-card"><span>${t(localizer, "dashboard.metric.stock", "Stock layout")}</span><strong>${escapeHtml(stockName)}</strong><small>${profile ? `Letter · ${escapeHtml(profile.layout.replaceAll("_", " "))}` : escapeHtml(t(localizer, "empty.stock", "Add a stock profile"))}</small></article>
-    <article class="metric-card"><span>${t(localizer, "dashboard.metric.freeRemaining", "Free checks remaining")}</span><strong>${model.commerce.entitlement === "LIFETIME" ? "∞" : escapeHtml(model.freeRemaining)}</strong><small>${model.commerce.entitlement === "LIFETIME" ? t(localizer, "home.lifetime", "Lifetime Unlock active") : escapeHtml(t(localizer, model.freeRemaining === 1 ? "home.freeRemaining.one" : model.freeRemaining === 0 ? "home.freeRemaining.none" : "home.freeRemaining.other", `${model.freeRemaining} remain`, { count: model.freeRemaining }))}</small></article>
+    <article class="metric-card"><span>${t(localizer, "dashboard.metric.outputPrice", "Completed cheque")}</span><strong>${model.commerce.entitlement === "LIFETIME" ? "∞" : escapeHtml(model.commerce.price?.formattedPrice ?? "—")}</strong><small>${model.commerce.entitlement === "LIFETIME" ? t(localizer, "purchase.status.lifetime", "Lifetime access active") : t(localizer, "purchase.afterPreview", "Charged only at final output")}</small></article>
   </section>
   <div class="dashboard-grid">
     <section class="panel"><div class="panel-heading"><div><h2>${t(localizer, "dashboard.activity", "Recent activity")}</h2><p>${t(localizer, "register.empty", "Printed checks will appear here automatically.")}</p></div>${routeButton(t(localizer, "action.viewRegister", "View register"), "REGISTER")}</div>${recent}</section>
@@ -269,11 +269,18 @@ function renderChequeReview(model: ChequeReviewViewModel, localizer: UiLocalizer
 
 function renderOutput(model: OutputViewModel, localizer: UiLocalizer): string {
   const profile = model.profile;
+  const price = model.commerce.price?.formattedPrice;
+  const lifetime = model.commerce.entitlement === "LIFETIME";
+  const paymentLabel = lifetime
+    ? t(localizer, "action.confirm", "Prepare verified output")
+    : price
+      ? t(localizer, "action.payPerCheque", `Print or save this cheque — ${price}`, { price })
+      : t(localizer, "purchase.priceRequired", "Store price unavailable");
   const status = model.liveJobReady
     ? `<div class="callout success">${icon("shield-check")}<div><strong>${t(localizer, "output.integrityReady", "PDF integrity verified")}</strong><span>${t(localizer, "output.liveWarning", "This live PDF can produce a negotiable check.")}</span></div></div>`
     : `<div class="callout warning">${icon("alert-triangle")}<div><strong>${t(localizer, "cheque.review.title", "Review every detail")}</strong><span>${t(localizer, "output.liveWarning", "This live PDF can produce a negotiable check.")}</span></div></div>`;
   return `${heading(t(localizer, "output.title", "Choose a safe output"), t(localizer, "output.actualSizeRequired", "Scale must be 100% or Actual size."))}
-  <div class="output-grid"><section class="panel output-primary"><div class="panel-heading"><div><h2>${t(localizer, "output.savePdf", "Save the exact Letter-size PDF")}</h2><p>${t(localizer, "output.noFit", "Turn off Fit and Shrink.")}</p></div></div><div class="panel-body">${status}<dl class="details-grid"><div><dt>${t(localizer, "output.printer", "Selected printer")}</dt><dd>${escapeHtml(model.selectedPrinterKey ?? profile?.printerKey ?? "—")}</dd></div><div><dt>${t(localizer, "output.stock", "Selected stock")}</dt><dd>${escapeHtml(profile?.layout ?? "—")}</dd></div><div><dt>${t(localizer, "output.startSlot", "Starting position")}</dt><dd>${escapeHtml(model.startSlot + 1)}</dd></div></dl><div class="form-actions">${model.liveJobReady ? `${actionButton(`${icon("file-type-pdf")} ${t(localizer, "action.savePdf", "Save PDF")}`, "SAVE_QUEUED_PDF", "primary")}${actionButton(`${icon("printer")} ${t(localizer, "action.print", "Print")}`, "PRINT_QUEUED")}` : actionButton(t(localizer, "action.confirm", "Queue verified output"), "QUEUE_LIVE_OUTPUT", "primary")}${routeButton(t(localizer, "action.back", "Back"), "CHEQUE_REVIEW")}</div></div></section>
+  <div class="output-grid"><section class="panel output-primary"><div class="panel-heading"><div><h2>${t(localizer, "output.savePdf", "Save the exact-size PDF")}</h2><p>${t(localizer, "output.noFit", "Turn off Fit and Shrink.")}</p></div></div><div class="panel-body">${status}<dl class="details-grid"><div><dt>${t(localizer, "output.printer", "Selected printer")}</dt><dd>${escapeHtml(model.selectedPrinterKey ?? profile?.printerKey ?? "—")}</dd></div><div><dt>${t(localizer, "output.stock", "Selected stock")}</dt><dd>${escapeHtml(profile?.layout ?? "—")}</dd></div><div><dt>${t(localizer, "output.startSlot", "Starting position")}</dt><dd>${escapeHtml(model.startSlot + 1)}</dd></div></dl><div class="form-actions">${model.liveJobReady ? `${actionButton(`${icon("file-type-pdf")} ${t(localizer, "action.savePdf", "Save PDF")}`, "SAVE_QUEUED_PDF", "primary")}${actionButton(`${icon("printer")} ${t(localizer, "action.print", "Print")}`, "PRINT_QUEUED")}` : actionButton(paymentLabel, "QUEUE_LIVE_OUTPUT", "primary", lifetime || price ? "" : "disabled")}${routeButton(t(localizer, "action.back", "Back"), "CHEQUE_REVIEW")}</div></div></section>
   <aside class="panel"><div class="panel-heading"><div><h2>${t(localizer, "output.sample", "Non-negotiable sample")}</h2><p>${t(localizer, "output.sampleHelp", "Samples and calibration sheets are always free.")}</p></div></div><div class="panel-body stack-actions">${actionButton(t(localizer, "action.useSample", "Try a free sample"), "SAVE_SAMPLE_PDF")}${actionButton(t(localizer, "action.printCalibration", "Print calibration sheet"), "SAVE_CALIBRATION_PDF")}</div></aside></div>`;
 }
 
@@ -341,7 +348,7 @@ function languageSettings(model: SettingsViewModel, localizer: UiLocalizer): str
 function purchaseSettings(model: SettingsViewModel, localizer: UiLocalizer): string {
   const lifetime = model.commerce.entitlement === "LIFETIME";
   const price = model.commerce.price?.formattedPrice;
-  return `<section class="purchase-card"><div class="hero-icon">${icon(lifetime ? "rosette-discount-check" : "sparkles")}</div><h2>${lifetime ? t(localizer, "purchase.status.lifetime", "Lifetime Unlock is active.") : t(localizer, "purchase.title", "Lifetime Unlock")}</h2><p>${t(localizer, "purchase.summary", "Print unlimited real checks with a one-time purchase.")}</p>${price ? `<strong class="purchase-price">${escapeHtml(t(localizer, "purchase.price", `One-time purchase: ${price}`, { price }))}</strong>` : `<div class="callout warning">${t(localizer, "purchase.bridgeUnavailable", "Install the Microsoft Store version to buy or restore.")}</div>`}<ul class="check-list"><li>${t(localizer, "purchase.noRenewal", "This is not a subscription.")}</li><li>${t(localizer, "purchase.microsoft", "Payment and licensing are handled by Microsoft Store.")}</li><li>${t(localizer, "purchase.freeDisclosure", "The first 3 real checks are free.")}</li></ul><div class="form-actions">${lifetime ? "" : actionButton(t(localizer, "action.buyLifetime", "Buy Lifetime Unlock"), "PURCHASE_LIFETIME", "primary", price ? "" : "disabled")}${actionButton(t(localizer, "action.restorePurchase", "Restore purchase"), "RESTORE_LIFETIME")}</div></section>`;
+  return `<section class="purchase-card"><div class="hero-icon">${icon(lifetime ? "rosette-discount-check" : "cash")}</div><h2>${lifetime ? t(localizer, "purchase.status.lifetime", "Lifetime access is active.") : t(localizer, "purchase.outputTitle", "Pay only when a cheque is ready")}</h2><p>${lifetime ? t(localizer, "purchase.legacyLifetime", "Your existing lifetime purchase remains fully honoured.") : t(localizer, "purchase.outputSummary", "Draft, preview and calibrate for free. Each completed cheque output is a separate small purchase.")}</p>${!lifetime && price ? `<strong class="purchase-price">${escapeHtml(t(localizer, "purchase.outputPrice", `${price} per completed cheque`, { price }))}</strong>` : ""}<ul class="check-list"><li>${t(localizer, "purchase.zeroFreeOutput", "No negotiable output is produced before payment.")}</li><li>${t(localizer, "purchase.sameChequeRetry", "A failed print can retry the same cheque without another charge.")}</li><li>${t(localizer, "purchase.microsoft", "Payment is handled by Microsoft Store.")}</li></ul><div class="form-actions">${actionButton(t(localizer, "action.restorePurchase", "Restore an earlier lifetime purchase"), "RESTORE_LIFETIME")}</div></section>`;
 }
 
 function privacySettings(localizer: UiLocalizer): string {
@@ -394,11 +401,18 @@ export function renderOperationsView(context: RenderContext): void {
   shell.workspaceOutlet.innerHTML = html;
   const account = "selectedAccount" in model ? model.selectedAccount : undefined;
   shell.setAccountContext(account?.name ?? t(localizer, "app.localOnly", "Local-only workspace"));
-  const freeRemaining = model.kind === "HOME" ? model.freeRemaining : undefined;
-  const lifetime = "commerce" in model && model.commerce.entitlement === "LIFETIME";
+  const commerce = "commerce" in model ? model.commerce : undefined;
+  const lifetime = commerce?.entitlement === "LIFETIME";
+  const outputPrice = commerce?.price?.formattedPrice;
   shell.setLicenceStatus(
-    lifetime ? t(localizer, "purchase.status.lifetime", "Lifetime Unlock is active.") : freeRemaining === undefined ? t(localizer, "purchase.status.free", "Free mode") : t(localizer, freeRemaining === 1 ? "home.freeRemaining.one" : freeRemaining === 0 ? "home.freeRemaining.none" : "home.freeRemaining.other", `${freeRemaining} remain`, { count: freeRemaining }),
-    t(localizer, "purchase.freeDisclosure", "The first 3 real checks are free."),
+    lifetime
+      ? t(localizer, "purchase.status.lifetime", "Lifetime access is active.")
+      : outputPrice
+        ? t(localizer, "purchase.outputPrice", `${outputPrice} per completed cheque`, { price: outputPrice })
+        : t(localizer, "purchase.outputTitle", "Pay per completed cheque"),
+    lifetime
+      ? t(localizer, "purchase.legacyLifetime", "Your existing lifetime purchase remains fully honoured.")
+      : t(localizer, "purchase.zeroFreeOutput", "Draft and preview for free; payment is required for usable output."),
   );
   document.documentElement.lang = session.locale;
   shell.clearState();

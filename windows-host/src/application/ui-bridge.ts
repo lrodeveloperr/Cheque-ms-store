@@ -273,7 +273,7 @@ export class PreUiApplicationBridge extends BaseUiBridge {
   }
 
   snapshot(): EngineState { return this.#application.engine.snapshot(); }
-  commerceSnapshot(): CommerceSnapshot { return this.#application.commerce.snapshot(); }
+  commerceSnapshot(): CommerceSnapshot { return this.#application.commerceSnapshot(); }
   listPrinters(): Promise<readonly PrinterDescriptor[]> { return this.#application.services.printPlatform.listPrinters(); }
 
   protected async mutate<T>(operation: (engine: CheckPrinterEngine) => T): Promise<T> {
@@ -298,8 +298,27 @@ export class PreUiApplicationBridge extends BaseUiBridge {
     return { allowed: true, job: queued.job, attemptIds: queued.attemptIds };
   }
 
+  async resolvePrintOutcome(
+    documentId: string,
+    planHash: string,
+    outcome: NativePrintOutcome,
+  ): Promise<readonly CheckRecord[]> {
+    const checks = await super.resolvePrintOutcome(documentId, planHash, outcome);
+    if (outcome.kind === "PRINTED_CORRECTLY") {
+      await this.#application.completePaidOutput(checks.map((check) => check.id));
+    }
+    return checks;
+  }
+
+  async confirmMisprintedAsPrinted(checkId: string): Promise<CheckRecord> {
+    const check = await super.confirmMisprintedAsPrinted(checkId);
+    await this.#application.completePaidOutput([check.id]);
+    return check;
+  }
+
   async saveLivePdf(job: ExactPrintJob, destinationPath: string): Promise<UiOperationResult<{ pdfSha256: string }>> {
     const integrity = await this.#application.services.printPlatform.savePdf(job, destinationPath);
+    await this.resolvePrintOutcome(job.plan.documentId, job.planHash, { kind: "PRINTED_CORRECTLY" });
     return { ok: true, value: { pdfSha256: integrity.pdfSha256 }, message: { key: "state.pdf.success.body" } };
   }
 
@@ -309,8 +328,9 @@ export class PreUiApplicationBridge extends BaseUiBridge {
     return { ok: true, value: outcome };
   }
 
-  saveNonNegotiablePdf(job: ExactPrintJob, destinationPath: string): Promise<UiOperationResult<{ pdfSha256: string }>> {
-    return this.saveLivePdf(job, destinationPath);
+  async saveNonNegotiablePdf(job: ExactPrintJob, destinationPath: string): Promise<UiOperationResult<{ pdfSha256: string }>> {
+    const integrity = await this.#application.services.printPlatform.savePdf(job, destinationPath);
+    return { ok: true, value: { pdfSha256: integrity.pdfSha256 }, message: { key: "state.pdf.success.body" } };
   }
 
   async printNonNegotiable(job: ExactPrintJob): Promise<UiOperationResult<NativePrintOutcome>> {
@@ -375,7 +395,7 @@ export class MemoryUiApplicationBridge extends BaseUiBridge {
     this.#commerce = options.commerce ?? {
       entitlement: "FREE",
       verification: "FREE",
-      price: { formattedPrice: "$49.99", currencyCode: "USD", fetchedAt: this.#now() },
+      price: { formattedPrice: "$2.99", currencyCode: "USD", fetchedAt: this.#now() },
       messageKey: "purchase.status.free",
       canStartNewLivePrint: false,
       canResolveQueuedPrint: true,
