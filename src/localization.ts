@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
-import type { AppLocale } from "./types.ts";
+import type { ChequeLocale } from "./types.ts";
 
-export type SupportedLocale = AppLocale;
+/** Locales supported by the cheque/document engine, not by the desktop UI. */
+export type SupportedLocale = ChequeLocale;
 
 const catalogs: Record<SupportedLocale, Record<string, string>> = {
   "en-US": JSON.parse(readFileSync(new URL("../localization/en-US.json", import.meta.url), "utf8")),
@@ -20,3 +21,4 @@ export function localize(locale: SupportedLocale, key: string, parameters: Recor
 export function keysForLocale(locale: SupportedLocale): string[] {
   return Object.keys(catalogs[locale]).sort();
 }
+

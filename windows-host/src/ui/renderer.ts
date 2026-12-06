@@ -216,11 +216,15 @@ async function submitForm(form: HTMLFormElement, requestedAction: string): Promi
   } else if (kind === "ACCOUNT") {
     await perform({ name: "CREATE_ACCOUNT", payload: accountPayload(values) });
   } else if (kind === "CALIBRATION") {
+    const selection = values.stockSelection ?? "layout:VOUCHER_TOP";
+    const globalStockProfileId = selection.startsWith("profile:") ? selection.slice(8) : undefined;
+    const layout = globalStockProfileId ? "SINGLE_CHEQUE" : selection.replace(/^layout:/u, "");
     await perform({ name: "CREATE_CALIBRATION", payload: {
       accountId: values.accountId,
       name: values.name,
       printerKey: values.printerKey,
-      layout: values.layout,
+      layout,
+      globalStockProfileId,
     } });
   } else if (kind === "BACKUP") {
     if ((values.passphrase ?? "").length < 12) {
@@ -425,3 +429,4 @@ async function initializeHost(): Promise<void> {
 }
 
 void initializeHost();
+

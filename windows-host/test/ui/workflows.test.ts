@@ -112,6 +112,40 @@ test("first launch is resumable and completes every setup checkpoint", async () 
   assert.equal(resumed.view().kind, "HOME");
 });
 
+test("interface language stays independent from the cheque document language", async () => {
+  const bridge = new MemoryUiApplicationBridge({ now: () => NOW });
+  const controller = new UiWorkflowController(bridge, new MemoryUiStateStore(), {
+    locale: "en-US",
+    now: () => NOW,
+  });
+  await controller.initialize();
+  await controller.acknowledgePreprintedStock();
+  const account = await controller.saveOnboardingAccount({
+    name: "Compte d’exploitation",
+    companyName: "Exemple inc.",
+    currency: "CAD",
+    bankCountry: "CA",
+    locale: "fr-CA",
+    nextCheckNumber: 1001,
+  });
+  assert.equal(account.ok, true);
+  assert.equal(controller.session.locale, "en-US", "adding a French account must not switch the UI");
+
+  await controller.chooseOnboardingLayout("VOUCHER_TOP");
+  await controller.refreshPrinters();
+  await controller.selectOnboardingPrinter("Microsoft Print to PDF");
+  await controller.saveOnboardingCalibration("Chèques français");
+  const sample = await controller.sampleJob();
+  assert.equal(sample.ok, true);
+  if (!sample.ok) throw new Error("sample failed");
+  assert.equal(sample.value.plan.locale, "fr-CA");
+  assert.match(
+    sample.value.plan.pages.flatMap((page) => page.elements).map((element) => "text" in element ? element.text : "").join(" "),
+    /dollars canadiens/i,
+  );
+  assert.equal(controller.session.locale, "en-US");
+});
+
 test("app initialization never waits for Windows printer discovery", async () => {
   class TrackingBridge extends MemoryUiApplicationBridge {
     printerDiscoveryCalls = 0;
@@ -277,3 +311,4 @@ test("payee lists use the selected launch locale for collation", async () => {
     .sort((left, right) => left.localeCompare(right, "fr-CA"));
   assert.deepEqual(payeesModel(bridge.snapshot(), "fr-CA").payees.map((payee) => payee.name), expected);
 });
+

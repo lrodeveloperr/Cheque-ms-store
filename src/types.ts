@@ -1,6 +1,10 @@
 export type Currency = "USD" | "CAD" | "AUD" | "INR" | "GHS" | "KES" | "GBP" | "EUR" | "GMD" | "BDT" | "LKR" | "JMD" | "TTD" | "BHD" | "OMR";
 export type BankCountry = "US" | "CA" | "AU" | "IN" | "GH" | "KE" | "GM" | "BD" | "LK" | "JM" | "TT" | "BH" | "OM";
-export type AppLocale = "en-US" | "en-CA" | "fr-CA";
+/** Language used on the cheque document itself. This is deliberately separate
+ * from the desktop interface language: an English UI can print a French cheque. */
+export type ChequeLocale = "en-US" | "en-CA" | "fr-CA";
+/** @deprecated Use ChequeLocale for cheque, sample, calibration and register output. */
+export type AppLocale = ChequeLocale;
 export type CheckStatus = "DRAFT" | "READY" | "PRINT_QUEUED" | "PRINTED" | "MISPRINTED" | "VOIDED" | "DELETED";
 export type PrintAttemptStatus = "QUEUED" | "CONFIRMED" | "FAILED" | "MISPRINTED";
 export type PrintFailureDisposition = "NOT_SENT" | "UNKNOWN";
@@ -36,7 +40,7 @@ export interface Account {
   companyAddress?: Address;
   currency: Currency;
   bankCountry?: BankCountry;
-  locale: AppLocale;
+  locale: ChequeLocale;
   nextCheckNumber: number;
   numberingState: NumberingState;
   archived: boolean;
@@ -98,12 +102,12 @@ export interface CheckRecord {
   accountId: string;
   payeeId: string;
   payeeSnapshot: { name: string; address?: Address };
-  accountSnapshot: { name: string; companyName: string; companyAddress?: Address; locale: AppLocale };
+  accountSnapshot: { name: string; companyName: string; companyAddress?: Address; locale: ChequeLocale };
   checkNumber: number;
   issueDate: string;
   amountCents: number;
   currency: Currency;
-  locale: AppLocale;
+  locale: ChequeLocale;
   memo: string;
   category: string;
   status: CheckStatus;
@@ -211,7 +215,7 @@ export interface PrintPlan {
   documentId: string;
   documentKind: "CHECKS" | "CALIBRATION" | "SAMPLE";
   currency: Currency;
-  locale: AppLocale;
+  locale: ChequeLocale;
   bankCountry: BankCountry;
   layout: LayoutKind;
   calibrationProfileId: string;
@@ -231,3 +235,4 @@ export interface EngineDependencies {
   now: () => string;
   newId: () => string;
 }
+

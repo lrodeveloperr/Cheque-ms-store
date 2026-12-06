@@ -8,7 +8,7 @@ import type { NativePrintOutcome } from "./host-contract.ts";
 import type { SupportedLocale } from "./localization.ts";
 import { ensureSameCurrency, validateAmountCents } from "./money.ts";
 import { buildRegisterReport, queryRegister as queryRegisterRows, type RegisterQuery, type RegisterReport, type RegisterRow } from "./register.ts";
-import type { Account, Address, AppLocale, BankCountry, CalibrationField, CalibrationOffset, CalibrationProfile, CheckRecord, CheckStatus, Currency, EngineDependencies, EngineState, Entitlement, FieldAdjustments, LayoutKind, Payee, PaymentTemplate, PrintFailureDisposition, PrintPlan, StubAdjustments, VoucherStub } from "./types.ts";
+import type { Account, Address, BankCountry, CalibrationField, CalibrationOffset, CalibrationProfile, CheckRecord, CheckStatus, ChequeLocale, Currency, EngineDependencies, EngineState, Entitlement, FieldAdjustments, LayoutKind, Payee, PaymentTemplate, PrintFailureDisposition, PrintPlan, StubAdjustments, VoucherStub } from "./types.ts";
 
 const FREE_CHECK_LIMIT = 3;
 const SUPPORTED_COUNTRIES: readonly BankCountry[] = ["US", "CA", "AU", "IN", "GH", "KE", "GM", "BD", "LK", "JM", "TT", "BH", "OM"];
@@ -80,7 +80,7 @@ function validateJurisdictionCurrency(bankCountry: BankCountry, currency: Curren
   invariant(COUNTRY_CURRENCIES[bankCountry].includes(currency), "VALIDATION_ERROR", "The selected currency is not supported for this bank country.", { bankCountry, currency }, "validation.jurisdictionCurrency");
 }
 
-function validateLocaleForCountry(bankCountry: BankCountry, locale: AppLocale): void {
+function validateLocaleForCountry(bankCountry: BankCountry, locale: ChequeLocale): void {
   invariant((bankCountry === "US" && locale === "en-US") || (bankCountry === "CA" && (locale === "en-CA" || locale === "fr-CA")) || (!(["US", "CA"] as BankCountry[]).includes(bankCountry) && locale === "en-US"), "VALIDATION_ERROR", "The selected cheque wording language is not supported for this bank jurisdiction.", { bankCountry, locale }, "validation.locale");
 }
 
@@ -149,7 +149,7 @@ export class CheckPrinterEngine {
     return warnings;
   }
 
-  createAccount(input: { name: string; companyName: string; companyAddress?: Address; currency: Currency; bankCountry?: BankCountry; locale?: AppLocale; nextCheckNumber: number }): Account {
+  createAccount(input: { name: string; companyName: string; companyAddress?: Address; currency: Currency; bankCountry?: BankCountry; locale?: ChequeLocale; nextCheckNumber: number }): Account {
     return this.#mutate(() => {
       validateAddress(input.companyAddress); invariant(SUPPORTED_CURRENCIES.includes(input.currency), "VALIDATION_ERROR", "Currency is not supported.", {}, "validation.currency");
       invariant(Number.isSafeInteger(input.nextCheckNumber) && input.nextCheckNumber > 0 && input.nextCheckNumber <= 999_999_999, "VALIDATION_ERROR", "Next check number is invalid.");
@@ -442,3 +442,4 @@ export class CheckPrinterEngine {
     return true;
   }
 }
+

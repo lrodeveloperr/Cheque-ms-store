@@ -1,6 +1,6 @@
 import type { NativePrintOutcome } from "../../../src/host-contract.ts";
 import type { RegisterQuery } from "../../../src/register.ts";
-import type { Address, AppLocale, LayoutKind } from "../../../src/types.ts";
+import type { Address, LayoutKind } from "../../../src/types.ts";
 import type { AppRoute } from "../product/navigation.ts";
 import type {
   CreateAccountInput,
@@ -13,6 +13,7 @@ import {
   UiWorkflowController,
 } from "../ui/controller.ts";
 import type { UiActionRequest, UiActionResponse, UiEnvelope } from "../ui/ipc-contract.ts";
+import type { UiLocale } from "../ui/i18n.ts";
 
 export interface UiRuntimeFilePicker {
   savePdf(suggestedName: string): Promise<string | undefined>;
@@ -261,7 +262,7 @@ export class DesktopUiRuntime {
         result = await this.#controller.refreshCommerce();
         break;
       case "SET_LOCALE":
-        result = await this.#controller.setLocale(text(input.locale) as AppLocale);
+        result = await this.#controller.setLocale(text(input.locale) as UiLocale);
         break;
       case "SAVE_SAMPLE_PDF":
         result = await this.#saveNonNegotiable("sample");
@@ -331,3 +332,4 @@ export class DesktopUiRuntime {
     return this.#controller.printNonNegotiable(jobResult.value);
   }
 }
+

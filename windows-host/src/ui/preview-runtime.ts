@@ -9,6 +9,7 @@ import type {
 } from "../../../src/types.ts";
 import type { AppViewModel, UiSessionState } from "./app-model.ts";
 import type { UiEnvelope } from "./ipc-contract.ts";
+import { GLOBAL_STOCK_PROFILES } from "../../../src/global-stock-profiles.ts";
 
 const instant = "2026-09-19T12:00:00.000Z";
 const account: Account = {
@@ -141,8 +142,9 @@ export function previewEnvelope(route: AppRoute = "HOME", locale: UiSessionState
   else if (route === "PRINT_OUTCOME") model = { kind: "PRINT_OUTCOME", route, pendingPrint: { documentId: plan.documentId, planHash: "preview", checkIds: [draft.id], attemptIds: ["preview-attempt"], printerKey: profile.printerKey, stockKey: profile.stockKey }, checks: [draft], outcomes: ["PRINTED_CORRECTLY", "PAPER_MARKED_WITH_PROBLEM", "NOT_PRINTED"] };
   else if (route === "REGISTER") model = { kind: "REGISTER", route, query: {}, rows: checks.map((check) => ({ checkId: check.id, accountId: account.id, accountName: account.name, checkNumber: check.checkNumber, issueDate: check.issueDate, payeeName: check.payeeSnapshot.name, amountCents: check.amountCents, currency: check.currency, memo: check.memo, category: check.category, status: check.status, clearedDate: check.clearedDate })), report: { locale, generatedAt: instant, title: "Register", columns: [], rows: [], totals: { rowCount: 2, byCurrency: { USD: { totalCents: 172256, outstandingCents: 123456, clearedCents: 48800, voidedCents: 0, spoiledCents: 0 } } }, disclaimer: "" }, selectedAccount: account, reconciliation: { outstandingCents: 123456, clearedCents: 48800, voidedCents: 0, spoiledCents: 0, outstandingCount: 1, clearedCount: 1, voidedCount: 0, spoiledCount: 0, deletedDraftCount: 0, issuedCheckCount: 2 } };
   else if (route === "PAYEES" || route === "PAYEE_EDIT") model = { kind: "PAYEES", route, payees, selectedPayee: route === "PAYEE_EDIT" ? payees[0] : undefined };
-  else if (route === "SETTINGS" || route.startsWith("SETTINGS_")) model = { kind: "SETTINGS", route: route as Extract<AppViewModel, { kind: "SETTINGS" }>["route"], accounts: [account], profiles: [profile], printers: [{ key: profile.printerKey, displayName: profile.printerKey, isDefault: true, supportsLetter: true }], locale, commerce: commerce(), capabilities: { nativePrinting: true, savePdf: true, backupRestore: true, fileExport: true, storeCommerce: false, developmentFixture: true } };
+  else if (route === "SETTINGS" || route.startsWith("SETTINGS_")) model = { kind: "SETTINGS", route: route as Extract<AppViewModel, { kind: "SETTINGS" }>["route"], accounts: [account], profiles: [profile], globalStockProfiles: GLOBAL_STOCK_PROFILES, printers: [{ key: profile.printerKey, displayName: profile.printerKey, isDefault: true, supportsLetter: true }], locale, commerce: commerce(), capabilities: { nativePrinting: true, savePdf: true, backupRestore: true, fileExport: true, storeCommerce: false, developmentFixture: true } };
   else if (route.startsWith("ONBOARDING_")) model = { kind: "ONBOARDING", route: route as Extract<AppViewModel, { kind: "ONBOARDING" }>["route"], progress: session.onboarding, checklist: [], printers: [{ key: profile.printerKey, displayName: profile.printerKey, isDefault: true, supportsLetter: true }], accounts: [], profiles: [], globalStockProfiles: [] };
   else model = { kind: "GENERIC", route, message: { key: route === "CHEQUE_SUCCESS" ? "state.print.success.body" : route === "HELP" ? "help.title" : "state.common.idle.body" } };
   return { model, session };
 }
+

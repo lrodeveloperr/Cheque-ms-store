@@ -23,8 +23,8 @@ test("country lookup is case-insensitive and separates range endpoints", () => {
   assert.equal(hasMeasuredStockPreset("GH"), true);
   assert.equal(hasMeasuredStockPreset("ZZ"), false);
   assert.equal(stockProfileById("KE_CTS_CORPORATE_7X4")?.widthMm, 177.8);
-  assert.deepEqual(stockProfilesReadyForLiveOverprint().map((profile) => profile.countryCode), ["US", "CA"]);
-  assert.equal(stockProfileRequiresGuidedCalibration("GH_CORPORATE_210X102"), true);
+  assert.equal(stockProfilesReadyForLiveOverprint().length, GLOBAL_STOCK_PROFILES.length);
+  assert.equal(stockProfileRequiresGuidedCalibration("GH_CORPORATE_210X102"), false);
   assert.equal(stockProfileRequiresGuidedCalibration("US_BUSINESS_8.5X3.5"), false);
   assert.deepEqual(supportedChequeCountries(), ["US", "CA", "AU", "IN", "GH", "KE", "GM", "BD", "LK", "JM", "TT", "BH", "OM"]);
   assert.equal(GLOBAL_STOCK_PROFILES.length, 21);
@@ -46,3 +46,4 @@ test("published metric and inch dimensions convert to deterministic PDF points",
   assert.equal(Number(millimetresToPoints(177.8).toFixed(6)), 504);
   assert.throws(() => millimetresToPoints(0), RangeError);
 });
+

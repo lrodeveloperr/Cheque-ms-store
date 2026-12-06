@@ -1,11 +1,12 @@
 /**
  * Source-backed measurements for overprinting bank-issued cheque stock.
- * International profiles require a NON-NEGOTIABLE calibration sample before
- * live output. The app never creates security features or MICR encoding.
+ * Every profile is a first-class measured overprint preset. A NON-NEGOTIABLE
+ * sample is optional printer fine-tuning, never a country-availability gate.
+ * The app never creates security features or MICR encoding.
  */
 export type StockMeasurementKind = "FIXED" | "MINIMUM" | "MAXIMUM";
-export type StockPresetReadiness = "MEASURED_OVERPRINT_PRESET" | "MEASURED_PRESET_REQUIRES_CALIBRATION";
-export type GlobalStockAvailability = "LIVE_ENGINE" | "LIVE_AFTER_GUIDED_CALIBRATION";
+export type StockPresetReadiness = "MEASURED_OVERPRINT_PRESET";
+export type GlobalStockAvailability = "LIVE_ENGINE";
 
 export interface StockMeasurementSource {
   readonly authority: string;
@@ -67,7 +68,7 @@ const SOURCES = Object.freeze({
   OM: source("Central Bank of Oman", "Electronic Cheque Clearing Operating Rules — Rule 5", "https://cbo.gov.om/sites/assets/Documents/English/Publications/PaymentSystems/ECCOperatingRules.pdf"),
 });
 
-const notice = "Use only bank-issued preprinted stock. Print a NON-NEGOTIABLE sample, calibrate at 100% / Actual Size, and ask the account-holding bank to review a specimen when required.";
+const notice = "Use only bank-issued preprinted stock. A NON-NEGOTIABLE plain-paper sample can fine-tune printer alignment at 100% / Actual Size. Ask the account-holding bank to review a specimen when required.";
 
 function portableFields(widthMm: number, heightMm: number, clearBandBottomMm: number): ChequeFieldGeometryMm {
   const safeBottom = heightMm - clearBandBottomMm;
@@ -95,23 +96,21 @@ function withAmount(widthMm: number, heightMm: number, bandMm: number, amountNum
 
 type ProfileInput = Omit<GlobalStockProfile, "fields" | "customerNotice" | "readiness" | "availability"> & {
   fields?: ChequeFieldGeometryMm;
-  native?: boolean;
 };
 
 function make(input: ProfileInput): GlobalStockProfile {
-  const native = input.native === true;
   return Object.freeze({
     ...input,
-    readiness: native ? "MEASURED_OVERPRINT_PRESET" : "MEASURED_PRESET_REQUIRES_CALIBRATION",
-    availability: native ? "LIVE_ENGINE" : "LIVE_AFTER_GUIDED_CALIBRATION",
+    readiness: "MEASURED_OVERPRINT_PRESET",
+    availability: "LIVE_ENGINE",
     fields: input.fields ?? portableFields(input.widthMm, input.heightMm, input.clearBandBottomMm),
     customerNotice: notice,
   });
 }
 
 export const GLOBAL_STOCK_PROFILES: readonly GlobalStockProfile[] = Object.freeze([
-  make({ id:"US_BUSINESS_8.5X3.5", countryCode:"US", displayName:"United States — business check 8.5 × 3.5 in", widthMm:215.9, heightMm:88.9, measurementKind:"FIXED", clearBandBottomMm:15.875, currencyCodes:["USD"], dateFormat:"MM/DD/YYYY", source:SOURCES.US, native:true }),
-  make({ id:"CA_BUSINESS_8.5X3.5", countryCode:"CA", displayName:"Canada — business cheque 8.5 × 3.5 in", widthMm:215.9, heightMm:88.9, measurementKind:"FIXED", clearBandBottomMm:15.875, currencyCodes:["CAD","USD"], dateFormat:"YYYY-MM-DD", source:SOURCES.CA, native:true }),
+  make({ id:"US_BUSINESS_8.5X3.5", countryCode:"US", displayName:"United States — business check 8.5 × 3.5 in", widthMm:215.9, heightMm:88.9, measurementKind:"FIXED", clearBandBottomMm:15.875, currencyCodes:["USD"], dateFormat:"MM/DD/YYYY", source:SOURCES.US }),
+  make({ id:"CA_BUSINESS_8.5X3.5", countryCode:"CA", displayName:"Canada — business cheque 8.5 × 3.5 in", widthMm:215.9, heightMm:88.9, measurementKind:"FIXED", clearBandBottomMm:15.875, currencyCodes:["CAD","USD"], dateFormat:"YYYY-MM-DD", source:SOURCES.CA }),
   make({ id:"AU_CHEQUE_MIN_159X64", countryCode:"AU", displayName:"Australia — minimum cheque 159 × 64 mm", widthMm:159, heightMm:64, measurementKind:"MINIMUM", clearBandBottomMm:16, currencyCodes:["AUD"], dateFormat:"DD/MM/YYYY", source:SOURCES.AU, fields:withAmount(159,64,16,{x:102,y:16,width:51,height:10,align:"right"}) }),
   make({ id:"AU_CHEQUE_MAX_210X93", countryCode:"AU", displayName:"Australia — maximum cheque 210 × 93 mm", widthMm:210, heightMm:93, measurementKind:"MAXIMUM", clearBandBottomMm:16, currencyCodes:["AUD"], dateFormat:"DD/MM/YYYY", source:SOURCES.AU, fields:withAmount(210,93,16,{x:153,y:45,width:51,height:10,align:"right"}) }),
   make({ id:"IN_STANDARD_8X3.667", countryCode:"IN", displayName:"India CTS — 8 × 3⅔ in", widthMm:203.2, heightMm:93.133, measurementKind:"FIXED", clearBandBottomMm:15.875, currencyCodes:["INR"], dateFormat:"DD/MM/YYYY", source:SOURCES.IN }),
@@ -144,7 +143,8 @@ export function supportedChequeCountries(): readonly string[] {
 }
 export function hasMeasuredStockPreset(countryCode: string): boolean { return stockProfilesForCountry(countryCode).length > 0; }
 export function stockProfilesReadyForLiveOverprint(): readonly GlobalStockProfile[] { return GLOBAL_STOCK_PROFILES.filter((item) => item.availability === "LIVE_ENGINE"); }
-export function stockProfileRequiresGuidedCalibration(id: string): boolean { return stockProfileById(id)?.availability === "LIVE_AFTER_GUIDED_CALIBRATION"; }
+/** Retained for API compatibility: measured presets are all immediately selectable. */
+export function stockProfileRequiresGuidedCalibration(_id: string): boolean { return false; }
 export function millimetresToPoints(value: number): number {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError("Millimetres must be positive.");
   return value * 72 / 25.4;
@@ -165,3 +165,4 @@ export function validateGlobalStockCatalog(): readonly string[] {
   }
   return Object.freeze(failures);
 }
+

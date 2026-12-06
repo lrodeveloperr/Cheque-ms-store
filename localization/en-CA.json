@@ -31,7 +31,7 @@
   "validation.city": "Enter the city.",
   "validation.region": "Enter the province or state.",
   "validation.postalCode": "Enter the postal or ZIP code.",
-  "validation.country": "Choose Canada or United States.",
+  "validation.country": "Choose a supported bank country.",
   "validation.currency": "Choose CAD or USD.",
   "validation.locale": "Choose a language supported for this bank jurisdiction.",
   "validation.currencyLocked": "Currency cannot change after this account has reserved a cheque number.",
@@ -125,3 +125,4 @@
   "report.registerTitle": "Cheque register",
   "report.notBankBalance": "This report tracks cheques only. It is not a bank balance."
 }
+
