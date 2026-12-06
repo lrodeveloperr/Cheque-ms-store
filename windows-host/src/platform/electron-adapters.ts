@@ -58,7 +58,7 @@ interface ElectronWebContentsLike {
     pagesPerSheet: number;
     collate: boolean;
     copies: number;
-    pageSize: "Letter";
+    pageSize: "Letter" | { width: number; height: number };
   }, callback: (success: boolean, failureReason: string) => void): void;
 }
 
@@ -123,9 +123,15 @@ export class ElectronNativePrintTransport implements NativePrintTransport {
   }
 
   async submitPdf(pdfBytes: Uint8Array, settings: NativePrintSettings): Promise<PrintSubmission> {
-    if (settings.paper !== "LETTER" || settings.scalePercent !== 100 || settings.fitToPage !== false || settings.margins !== "NONE" || settings.copies !== 1) {
+    if (settings.scalePercent !== 100 || settings.fitToPage !== false || settings.margins !== "NONE" || settings.copies !== 1) {
       throw new Error("Electron print transport received non-exact print settings.");
     }
+    const pageSize = settings.paper === "LETTER"
+      ? "Letter" as const
+      : {
+          width: Math.round(settings.paper.widthPt * 25_400 / 72),
+          height: Math.round(settings.paper.heightPt * 25_400 / 72),
+        };
     await mkdir(this.#temporaryDirectory, { recursive: true });
     const pdfPath = join(this.#temporaryDirectory, `print-${randomUUID()}.pdf`);
     await writeFile(pdfPath, pdfBytes, { mode: 0o600, flag: "wx" });
@@ -146,12 +152,12 @@ export class ElectronNativePrintTransport implements NativePrintTransport {
             deviceName: settings.printerName,
             color: false,
             margins: { marginType: "none" },
-            landscape: false,
+            landscape: settings.paper !== "LETTER" && settings.paper.widthPt > settings.paper.heightPt,
             scaleFactor: 100,
             pagesPerSheet: 1,
             collate: true,
             copies: 1,
-            pageSize: "Letter"
+            pageSize
           }, (success, failureReason) => finish(success
             ? { kind: "SUBMITTED" }
             : { kind: "REJECTED", reason: failureReason || "PRINT_SUBMISSION_FAILED", cancelledBeforeSubmit: false }));

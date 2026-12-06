@@ -33,9 +33,9 @@ export interface UiActionPayloads {
   NAVIGATE: { route: string };
   ACKNOWLEDGE_STOCK: Record<string, never>;
   SAVE_ONBOARDING_ACCOUNT: CreateAccountInput;
-  CHOOSE_LAYOUT: { layout: LayoutKind; startSlot?: 0 | 1 | 2 };
+  CHOOSE_LAYOUT: { layout: LayoutKind; startSlot?: 0 | 1 | 2; globalStockProfileId?: string };
   CHOOSE_PRINTER: { printerKey: string };
-  SAVE_ONBOARDING_CALIBRATION: { name: string };
+  SAVE_ONBOARDING_CALIBRATION: { name: string; alignmentConfirmed?: boolean };
   BEGIN_CHEQUE: { payeeQuery?: string };
   CREATE_CHEQUE: { payeeId: string; issueDate: string; amountCents: number; memo?: string; category?: string };
   UPDATE_CHEQUE: Readonly<Record<string, unknown>>;

@@ -48,7 +48,14 @@ export interface NativePrinterInfo {
 
 export interface NativePrintSettings {
   readonly printerName: string;
-  readonly paper: "LETTER";
+  readonly paper:
+    | "LETTER"
+    | {
+        readonly kind: "CUSTOM";
+        readonly widthPt: number;
+        readonly heightPt: number;
+        readonly stockProfileId: string;
+      };
   readonly scalePercent: 100;
   readonly fitToPage: false;
   readonly margins: "NONE";

@@ -35,6 +35,7 @@ export interface OnboardingProgress {
   readonly preprintedStockConfirmed: boolean;
   readonly accountId?: string;
   readonly layout?: LayoutKind;
+  readonly globalStockProfileId?: string;
   readonly printerKey?: string;
   readonly stockKey?: string;
   readonly startSlot: 0 | 1 | 2;
@@ -133,6 +134,7 @@ export interface OnboardingViewModel {
   readonly printers: readonly PrinterDescriptor[];
   readonly accounts: readonly Account[];
   readonly profiles: readonly CalibrationProfile[];
+  readonly globalStockProfiles: readonly import("../../../src/global-stock-profiles.ts").GlobalStockProfile[];
 }
 
 export interface ChequesViewModel {
@@ -301,6 +303,7 @@ export interface CreateCalibrationInput {
   readonly name: string;
   readonly printerKey: string;
   readonly layout: LayoutKind;
+  readonly globalStockProfileId?: string;
 }
 
 export interface QueueLiveInput {

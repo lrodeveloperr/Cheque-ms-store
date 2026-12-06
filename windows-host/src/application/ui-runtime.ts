@@ -87,7 +87,10 @@ export class DesktopUiRuntime {
         result = await this.#controller.selectOnboardingPrinter(text(input.printerKey));
         break;
       case "SAVE_ONBOARDING_CALIBRATION":
-        result = await this.#controller.saveOnboardingCalibration(text(input.name));
+        result = await this.#controller.saveOnboardingCalibration(
+          text(input.name),
+          input.alignmentConfirmed === true,
+        );
         break;
       case "BEGIN_CHEQUE":
         result = await this.#controller.beginCheque(text(input.payeeQuery));

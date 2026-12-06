@@ -181,28 +181,57 @@ function renderOnboarding(model: OnboardingViewModel, localizer: UiLocalizer): s
   } else if (model.route === "ONBOARDING_STOCK") {
     content = `<div class="hero-icon">${icon("file-certificate")}</div><h2>${t(localizer, "onboarding.preprinted.title", "Preprinted check stock is required")}</h2><p>${t(localizer, "onboarding.preprinted.body", "Your stock must already contain bank identity and MICR information.")}</p><ul class="check-list"><li>${t(localizer, "onboarding.noLetterhead", "Ordinary letterhead is not check stock.")}</li><li>${t(localizer, "terms.preprinted", "For compatible preprinted business check stock only.")}</li></ul>${actionButton(t(localizer, "action.confirm", "Confirm"), "ACKNOWLEDGE_STOCK", "primary")}`;
   } else if (model.route === "ONBOARDING_ACCOUNT") {
+    const countries = [
+      ["US", "United States"], ["CA", "Canada"], ["AU", "Australia"],
+      ["IN", "India"], ["GH", "Ghana"], ["KE", "Kenya"],
+      ["GM", "The Gambia"], ["BD", "Bangladesh"], ["LK", "Sri Lanka"],
+      ["JM", "Jamaica"], ["TT", "Trinidad and Tobago"], ["BH", "Bahrain"],
+      ["OM", "Oman"],
+    ] as const;
+    const currencies = [
+      "USD", "CAD", "AUD", "INR", "GHS", "KES", "GBP", "EUR",
+      "GMD", "BDT", "LKR", "JMD", "TTD", "BHD", "OMR",
+    ] as const;
     content = `<h2>${t(localizer, "route.accountSetup", "Account setup")}</h2><p>${t(localizer, "account.numberPrivacy", "Do not enter routing or online-banking credentials.")}</p>
       <form class="form-grid" data-ui-form="ONBOARDING_ACCOUNT">
         <label>${t(localizer, "onboarding.accountName", "Account nickname")}<input name="name" required maxlength="80" autocomplete="off"></label>
         <label>${t(localizer, "onboarding.companyName", "Company or payor name")}<input name="companyName" required maxlength="120" autocomplete="organization"></label>
-        <label>${t(localizer, "onboarding.country", "Where is the bank account held?")}<select name="bankCountry" required><option value="US">${t(localizer, "onboarding.country.us", "United States")}</option><option value="CA">${t(localizer, "onboarding.country.ca", "Canada")}</option></select></label>
-        <label>${t(localizer, "onboarding.currency", "Check currency")}<select name="currency" required><option value="USD">${t(localizer, "onboarding.currency.usd", "US dollar (USD)")}</option><option value="CAD">${t(localizer, "onboarding.currency.cad", "Canadian dollar (CAD)")}</option></select></label>
+        <label>${t(localizer, "onboarding.country", "Where is the bank account held?")}<select name="bankCountry" required>${countries.map(([code, name]) => `<option value="${code}">${escapeHtml(name)}</option>`).join("")}</select></label>
+        <label>${t(localizer, "onboarding.currency", "Cheque currency")}<select name="currency" required>${currencies.map((currency) => `<option value="${currency}">${currency}</option>`).join("")}</select></label>
         <label>${t(localizer, "language.title", "App language")}<select name="locale"><option value="en-US">${t(localizer, "language.enUS", "English (United States)")}</option><option value="en-CA">${t(localizer, "language.enCA", "English (Canada)")}</option><option value="fr-CA">${t(localizer, "language.frCA", "Français (Canada)")}</option></select></label>
-        <label>${t(localizer, "onboarding.nextNumber", "Next physical check number")}<input name="nextCheckNumber" type="number" min="1" step="1" required></label>
+        <label>${t(localizer, "onboarding.nextNumber", "Next physical cheque number")}<input name="nextCheckNumber" type="number" min="1" step="1" required></label>
         <div class="form-actions span-all">${actionButton(t(localizer, "action.continue", "Continue"), "SUBMIT", "primary")}</div>
       </form>`;
   } else if (model.route === "ONBOARDING_LAYOUT") {
-    const cards = [
-      ["VOUCHER_TOP", "onboarding.layout.top", "layout-top"],
-      ["VOUCHER_MIDDLE", "onboarding.layout.middle", "layout-middle"],
-      ["VOUCHER_BOTTOM", "onboarding.layout.bottom", "layout-bottom"],
-      ["THREE_UP", "onboarding.layout.threeUp", "layout-three"],
-    ].map(([value, key, css]) => `<label class="choice-card"><input type="radio" name="layout" value="${value}" ${value === "VOUCHER_TOP" ? "checked" : ""}><span class="stock-diagram ${css}" aria-hidden="true"><i></i><i></i><i></i></span><strong>${t(localizer, key, value)}</strong></label>`).join("");
-    content = `<h2>${t(localizer, "onboarding.layout", "Choose the layout that matches your stock")}</h2><form data-ui-form="ONBOARDING_LAYOUT"><div class="choice-grid">${cards}</div><label class="inline-field">${t(localizer, "onboarding.slot", "First unused position")}<select name="startSlot"><option value="0">${t(localizer, "onboarding.slot.top", "Top")}</option><option value="1">${t(localizer, "onboarding.slot.middle", "Middle")}</option><option value="2">${t(localizer, "onboarding.slot.bottom", "Bottom")}</option></select></label><div class="form-actions">${actionButton(t(localizer, "action.continue", "Continue"), "SUBMIT", "primary")}</div></form>`;
+    const account = model.accounts.find((candidate) => candidate.id === model.progress.accountId);
+    const northAmerican = account?.bankCountry === "US" || account?.bankCountry === "CA";
+    const nativeLayouts = northAmerican
+      ? ([
+          ["VOUCHER_TOP", "onboarding.layout.top", "layout-top"],
+          ["VOUCHER_MIDDLE", "onboarding.layout.middle", "layout-middle"],
+          ["VOUCHER_BOTTOM", "onboarding.layout.bottom", "layout-bottom"],
+          ["THREE_UP", "onboarding.layout.threeUp", "layout-three"],
+        ] as const)
+      : [];
+    const choices = [
+      ...nativeLayouts.map(([value, key, css]) => ({
+        value: `layout:${value}`,
+        label: t(localizer, key, value),
+        body: `<span class="stock-diagram ${css}" aria-hidden="true"><i></i><i></i><i></i></span>`,
+      })),
+      ...model.globalStockProfiles.map((profile) => ({
+        value: `profile:${profile.id}`,
+        label: profile.displayName,
+        body: `<span class="stock-size" aria-hidden="true">${escapeHtml(profile.widthMm)} × ${escapeHtml(profile.heightMm)} mm</span>`,
+      })),
+    ];
+    const cards = choices.map((choice, index) => `<label class="choice-card"><input type="radio" name="stockSelection" value="${escapeHtml(choice.value)}" ${index === 0 ? "checked" : ""} required>${choice.body}<strong>${escapeHtml(choice.label)}</strong></label>`).join("");
+    content = `<h2>${t(localizer, "onboarding.layout", "Choose the standard that matches your cheque stock")}</h2><p>${t(localizer, "onboarding.countryStandard", "Only source-backed country standards are shown for this account.")}</p><form data-ui-form="ONBOARDING_LAYOUT"><div class="choice-grid">${cards}</div>${nativeLayouts.length ? `<label class="inline-field">${t(localizer, "onboarding.slot", "First unused position")}<select name="startSlot"><option value="0">${t(localizer, "onboarding.slot.top", "Top")}</option><option value="1">${t(localizer, "onboarding.slot.middle", "Middle")}</option><option value="2">${t(localizer, "onboarding.slot.bottom", "Bottom")}</option></select></label>` : '<input type="hidden" name="startSlot" value="0">'}<div class="form-actions">${actionButton(t(localizer, "action.continue", "Continue"), "SUBMIT", "primary")}</div></form>`;
   } else if (model.route === "ONBOARDING_PRINTER") {
     content = `<h2>${t(localizer, "onboarding.printer", "Choose the printer used for this stock")}</h2><p>${t(localizer, "state.printer.idle.body", "Choose a Windows printer or Microsoft Print to PDF.")}</p><form data-ui-form="ONBOARDING_PRINTER"><label>${t(localizer, "printer.title", "Printer")}<select name="printerKey" required>${model.printers.map((printer) => `<option value="${escapeHtml(printer.key)}">${escapeHtml(printer.displayName)}${printer.isDefault ? ` · ${t(localizer, "printer.windowsDefault", "Windows default")}` : ""}</option>`).join("")}</select></label><div class="form-actions">${actionButton(t(localizer, "action.continue", "Continue"), "SUBMIT", "primary")}${actionButton(t(localizer, "printer.refresh", "Refresh printers"), "REFRESH_PRINTERS")}</div></form>`;
   } else {
-    content = `<h2>${t(localizer, "calibration.title", "Calibration")}</h2><p>${t(localizer, "onboarding.calibration.body", "Print on plain Letter paper at 100% and compare it with your stock.")}</p><div class="callout warning">${icon("ruler-measure")}<div><strong>${t(localizer, "onboarding.sampleReminder", "Use plain paper until alignment is correct.")}</strong><span>${t(localizer, "help.scale", "Choose 100% or Actual size.")}</span></div></div><form data-ui-form="ONBOARDING_CALIBRATION"><label>${t(localizer, "stock.name", "Profile name")}<input name="name" required value="Microsoft Print to PDF · Voucher"></label><div class="form-actions">${actionButton(t(localizer, "action.finishSetup", "Finish setup"), "SUBMIT", "primary")}${actionButton(t(localizer, "action.printCalibration", "Print calibration sheet"), "PRINT_CALIBRATION")}</div></form>`;
+    const international = model.progress.layout === "SINGLE_CHEQUE";
+    content = `<h2>${t(localizer, "calibration.title", "Calibration")}</h2><p>${t(localizer, "onboarding.calibration.body", "Print the calibration sheet at 100% and compare it with your stock.")}</p><div class="callout warning">${icon("ruler-measure")}<div><strong>${t(localizer, "onboarding.sampleReminder", "Use plain paper until alignment is correct.")}</strong><span>${t(localizer, "help.scale", "Choose 100% or Actual size.")}</span></div></div><form data-ui-form="ONBOARDING_CALIBRATION"><label>${t(localizer, "stock.name", "Profile name")}<input name="name" required value="${international ? "Country cheque standard" : "Microsoft Print to PDF · Voucher"}"></label>${international ? `<label class="choice-row"><input type="checkbox" name="alignmentConfirmed" required><span><strong>${t(localizer, "calibration.confirmed", "I printed the calibration sheet and confirmed the alignment.")}</strong><small>${t(localizer, "calibration.requiredBeforeLive", "Live output stays locked until this is confirmed.")}</small></span></label>` : ""}<div class="form-actions">${actionButton(t(localizer, "action.finishSetup", "Finish setup"), "SUBMIT", "primary")}${actionButton(t(localizer, "action.printCalibration", "Print calibration sheet"), "PRINT_CALIBRATION")}</div></form>`;
   }
   return `${progress}<section class="onboarding-card">${content}</section>`;
 }

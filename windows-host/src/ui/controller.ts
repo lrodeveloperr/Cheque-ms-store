@@ -160,7 +160,11 @@ export class UiWorkflowController {
     });
   }
 
-  async chooseOnboardingLayout(layout: LayoutKind, startSlot: 0 | 1 | 2 = 0): Promise<UiOperationResult> {
+  async chooseOnboardingLayout(
+    layout: LayoutKind,
+    startSlot: 0 | 1 | 2 = 0,
+    globalStockProfileId?: string,
+  ): Promise<UiOperationResult> {
     return this.#runAction(async () => {
       // Windows printer enumeration can block inside the native spooler before
       // Electron returns a promise. Never make it part of app startup; defer it
@@ -176,6 +180,7 @@ export class UiWorkflowController {
           ...this.#session.onboarding,
           layout,
           stockKey: UI_STOCK_KEYS[layout],
+          globalStockProfileId,
           startSlot: normalizedSlot,
         },
       };
@@ -197,11 +202,26 @@ export class UiWorkflowController {
     });
   }
 
-  async saveOnboardingCalibration(name: string): Promise<UiOperationResult<CalibrationProfile>> {
+  async saveOnboardingCalibration(
+    name: string,
+    alignmentConfirmed = false,
+  ): Promise<UiOperationResult<CalibrationProfile>> {
     return this.#runAction(async () => {
-      const { accountId, layout, printerKey } = this.#session.onboarding;
+      const { accountId, layout, printerKey, globalStockProfileId } = this.#session.onboarding;
       if (!accountId || !layout || !printerKey) return this.#fail("BLOCKED", "ui.route.setupRequired", "SETUP_INCOMPLETE");
-      const profile = await this.#bridge.createCalibration({ accountId, layout, printerKey, name });
+      if (layout === "SINGLE_CHEQUE" && !alignmentConfirmed) {
+        return this.#fail("BLOCKED", "validation.guidedCalibrationRequired", "CALIBRATION_CONFIRMATION_REQUIRED");
+      }
+      let profile = await this.#bridge.createCalibration({
+        accountId,
+        layout,
+        printerKey,
+        name,
+        globalStockProfileId,
+      });
+      if (layout === "SINGLE_CHEQUE") {
+        profile = await this.#bridge.confirmGuidedCalibration(profile.id);
+      }
       this.#session = {
         ...this.#session,
         route: "HOME",

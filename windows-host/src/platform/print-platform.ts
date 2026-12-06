@@ -16,13 +16,24 @@ function letterCapability(paperSizes: readonly string[] | undefined): LetterCapa
 }
 
 function requireExactJob(job: ExactPrintJob): void {
-  if (job.paper !== "LETTER" || job.scalePercent !== 100 || job.fitToPage !== false) {
-    throw new Error("Only Letter, actual-size, no-fit print jobs are allowed.");
+  if (job.scalePercent !== 100 || job.fitToPage !== false) {
+    throw new Error("Only actual-size, no-fit print jobs are allowed.");
   }
   if (job.plan.printerKey !== job.printerKey) throw new Error("The queued printer differs from the selected printer.");
   if (hashPrintPlan(job.plan) !== job.planHash) throw new Error("The print plan changed after it was queued.");
-  if (job.plan.pages.length === 0 || job.plan.pages.some((page) => page.widthPt !== 612 || page.heightPt !== 792)) {
-    throw new Error("Every printed page must be exact US Letter (612 x 792 points).");
+  const expected =
+    job.paper === "LETTER"
+      ? { widthPt: 612, heightPt: 792 }
+      : { widthPt: job.paper.widthPt, heightPt: job.paper.heightPt };
+  if (
+    job.plan.pages.length === 0 ||
+    job.plan.pages.some(
+      (page) =>
+        Math.abs(page.widthPt - expected.widthPt) > 0.01 ||
+        Math.abs(page.heightPt - expected.heightPt) > 0.01,
+    )
+  ) {
+    throw new Error("Every printed page must match the selected stock at exact physical size.");
   }
 }
 
@@ -84,7 +95,8 @@ export class WindowsPdfPrintPlatform implements WindowsPrintAdapter {
     const known = this.#descriptors(nativePrinters);
     const printer = known.find((candidate) => candidate.key === job.printerKey);
     if (!printer) return { kind: "NOT_PRINTED", reasonCode: "PRINTER_NOT_FOUND", deliveryEvidence: "HOST_CANCELLED_BEFORE_SUBMIT" };
-    const capability = letterCapability(nativePrinter?.paperSizes);
+    const capability =
+      job.paper === "LETTER" ? letterCapability(nativePrinter?.paperSizes) : "UNKNOWN";
     if (capability === "UNSUPPORTED") return { kind: "NOT_PRINTED", reasonCode: "LETTER_NOT_SUPPORTED", deliveryEvidence: "HOST_CANCELLED_BEFORE_SUBMIT" };
     if (capability === "UNKNOWN" && !await this.#confirmUnknownLetter.confirmUnverifiedLetterCapability(printer)) {
       return { kind: "NOT_PRINTED", reasonCode: "LETTER_SUPPORT_NOT_CONFIRMED", deliveryEvidence: "HOST_CANCELLED_BEFORE_SUBMIT" };
@@ -97,7 +109,7 @@ export class WindowsPdfPrintPlatform implements WindowsPrintAdapter {
     if (actualHash !== artifact.integrity.pdfSha256) throw new Error("Rendered PDF integrity evidence is inconsistent.");
     const settings: NativePrintSettings = {
       printerName: job.printerKey,
-      paper: "LETTER",
+      paper: job.paper,
       scalePercent: 100,
       fitToPage: false,
       margins: "NONE",

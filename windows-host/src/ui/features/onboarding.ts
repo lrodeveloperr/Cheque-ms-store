@@ -1,5 +1,6 @@
 import type { PrinterDescriptor } from "../../../../src/host-contract.ts";
 import type { EngineState } from "../../../../src/types.ts";
+import { stockProfilesForCountry } from "../../../../src/global-stock-profiles.ts";
 import type { AppRoute } from "../../product/navigation.ts";
 import type {
   OnboardingProgress,
@@ -55,6 +56,9 @@ export function onboardingModel(
     printers,
     accounts: state.accounts.filter((account) => !account.archived),
     profiles: state.calibrations.filter((profile) => !session.selectedAccountId || profile.accountId === session.selectedAccountId),
+    globalStockProfiles: stockProfilesForCountry(
+      state.accounts.find((account) => account.id === session.onboarding.accountId)?.bankCountry ?? "US",
+    ),
   };
 }
 

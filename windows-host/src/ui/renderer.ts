@@ -157,12 +157,15 @@ function cents(value: string): number {
 }
 
 function accountPayload(values: Record<string, string>): Readonly<Record<string, unknown>> {
-  const bankCountry = values.bankCountry === "CA" ? "CA" : "US";
+  const countries = new Set(["US", "CA", "AU", "IN", "GH", "KE", "GM", "BD", "LK", "JM", "TT", "BH", "OM"]);
+  const currencies = new Set(["USD", "CAD", "AUD", "INR", "GHS", "KES", "GBP", "EUR", "GMD", "BDT", "LKR", "JMD", "TTD", "BHD", "OMR"]);
+  const bankCountry = countries.has(values.bankCountry ?? "") ? values.bankCountry : "US";
+  const currency = currencies.has(values.currency ?? "") ? values.currency : "USD";
   return {
     name: values.name ?? "",
     companyName: values.companyName ?? "",
     bankCountry,
-    currency: bankCountry === "CA" ? "CAD" : "USD",
+    currency,
     locale: bankCountry === "CA" ? (values.locale === "fr-CA" ? "fr-CA" : "en-CA") : "en-US",
     nextCheckNumber: Number(values.nextCheckNumber),
   };
@@ -174,11 +177,20 @@ async function submitForm(form: HTMLFormElement, requestedAction: string): Promi
   if (kind === "ONBOARDING_ACCOUNT") {
     await perform({ name: "SAVE_ONBOARDING_ACCOUNT", payload: accountPayload(values) });
   } else if (kind === "ONBOARDING_LAYOUT") {
-    await perform({ name: "CHOOSE_LAYOUT", payload: { layout: values.layout, startSlot: Number(values.startSlot) } });
+    const selection = values.stockSelection ?? "";
+    const globalStockProfileId = selection.startsWith("profile:") ? selection.slice(8) : undefined;
+    const layout = globalStockProfileId ? "SINGLE_CHEQUE" : selection.replace(/^layout:/u, "");
+    await perform({
+      name: "CHOOSE_LAYOUT",
+      payload: { layout, startSlot: Number(values.startSlot), globalStockProfileId },
+    });
   } else if (kind === "ONBOARDING_PRINTER") {
     await perform({ name: "CHOOSE_PRINTER", payload: { printerKey: values.printerKey } });
   } else if (kind === "ONBOARDING_CALIBRATION") {
-    await perform({ name: "SAVE_ONBOARDING_CALIBRATION", payload: { name: values.name } });
+    await perform({
+      name: "SAVE_ONBOARDING_CALIBRATION",
+      payload: { name: values.name, alignmentConfirmed: values.alignmentConfirmed === "on" },
+    });
   } else if (kind === "CHEQUE_EDITOR") {
     const payload = {
       payeeId: values.payeeId,

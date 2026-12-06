@@ -25,8 +25,10 @@ export class OneShotStoreProcessTransport implements JsonLineStoreTransport {
       value.action === "getLicense" ||
       value.action === "purchase";
     const outputDiscovery = value.action === "getOutputProduct";
+    if (lifetimeAction && value.storeId !== this.#identity.lifetimeAddOnStoreId) {
+      return Promise.reject(new Error("The requested Store ID is not the configured Lifetime add-on."));
+    }
     if (
-      (lifetimeAction && value.storeId !== this.#identity.lifetimeAddOnStoreId) ||
       (outputDiscovery && value.storeId !== this.#identity.appStoreId) ||
       (!lifetimeAction && !outputDiscovery && !/^[A-Z0-9]{12}$/iu.test(value.storeId))
     ) {
