@@ -31,7 +31,7 @@ jobs:
         working-directory: windows-host
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      MS_STORE_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.store_release && '1' || '0' }}
+      MS_STORE_RELEASE: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
