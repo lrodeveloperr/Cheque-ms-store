@@ -31,7 +31,7 @@
   "validation.city": "Entrez la ville.",
   "validation.region": "Entrez la province ou l’État.",
   "validation.postalCode": "Entrez le code postal ou ZIP.",
-  "validation.country": "Choisissez le Canada ou les États-Unis.",
+  "validation.country": "Choisissez un pays bancaire pris en charge.",
   "validation.currency": "Choisissez CAD ou USD.",
   "validation.locale": "Choisissez une langue prise en charge pour cette juridiction bancaire.",
   "validation.currencyLocked": "La devise ne peut pas être modifiée après la réservation d’un numéro de chèque pour ce compte.",
@@ -125,3 +125,4 @@
   "report.registerTitle": "Registre des chèques",
   "report.notBankBalance": "Ce rapport fait uniquement le suivi des chèques. Il ne constitue pas un solde bancaire."
 }
+

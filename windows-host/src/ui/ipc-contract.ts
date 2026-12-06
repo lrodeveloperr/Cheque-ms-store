@@ -1,8 +1,9 @@
 import type { NativePrintOutcome } from "../../../src/host-contract.ts";
-import type { AppLocale, LayoutKind } from "../../../src/types.ts";
+import type { LayoutKind } from "../../../src/types.ts";
 import type { RegisterQuery } from "../../../src/register.ts";
 import type { AppViewModel, CreateAccountInput, UiOperationResult, UiSessionState } from "./app-model.ts";
 import type { UiCatalogBundle } from "./i18n.ts";
+import type { UiLocale } from "./i18n.ts";
 
 export interface UiEnvelope {
   readonly model: AppViewModel;
@@ -47,5 +48,6 @@ export interface UiActionPayloads {
   PRINT_QUEUED: Record<string, never>;
   RECORD_OUTCOME: { outcome: NativePrintOutcome };
   SET_REGISTER_QUERY: { query: RegisterQuery };
-  SET_LOCALE: { locale: AppLocale };
+  SET_LOCALE: { locale: UiLocale };
 }
+

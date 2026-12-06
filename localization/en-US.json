@@ -31,7 +31,7 @@
   "validation.city": "Enter the city.",
   "validation.region": "Enter the state or province.",
   "validation.postalCode": "Enter the ZIP or postal code.",
-  "validation.country": "Choose United States or Canada.",
+  "validation.country": "Choose a supported bank country.",
   "validation.currency": "Choose USD or CAD.",
   "validation.locale": "Choose a language supported for this bank jurisdiction.",
   "validation.currencyLocked": "Currency cannot change after this account has reserved a check number.",
@@ -125,3 +125,4 @@
   "report.registerTitle": "Check register",
   "report.notBankBalance": "This report tracks checks only. It is not a bank balance."
 }
+

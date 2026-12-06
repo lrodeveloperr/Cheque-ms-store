@@ -2,16 +2,17 @@ import type { ExactPrintJob, NativePrintOutcome, PrinterDescriptor } from "../..
 import type { RegisterQuery, RegisterReport, RegisterRow } from "../../../src/register.ts";
 import type {
   Account,
-  AppLocale,
   BankCountry,
   CalibrationProfile,
   CheckRecord,
+  ChequeLocale,
   Currency,
   EngineState,
   LayoutKind,
   Payee,
   PrintPlan,
 } from "../../../src/types.ts";
+import type { UiLocale } from "./i18n.ts";
 import type { CommerceSnapshot } from "../product/entitlement.ts";
 import type { AppRoute } from "../product/navigation.ts";
 
@@ -55,7 +56,7 @@ export interface PendingPrintReference {
 export interface UiSessionState {
   readonly version: 1;
   readonly route: AppRoute;
-  readonly locale: AppLocale;
+  readonly locale: UiLocale;
   readonly selectedAccountId?: string;
   readonly selectedCalibrationProfileId?: string;
   readonly selectedPrinterKey?: string;
@@ -246,8 +247,9 @@ export interface SettingsViewModel {
     | "SETTINGS_PRIVACY";
   readonly accounts: readonly Account[];
   readonly profiles: readonly CalibrationProfile[];
+  readonly globalStockProfiles: readonly import("../../../src/global-stock-profiles.ts").GlobalStockProfile[];
   readonly printers: readonly PrinterDescriptor[];
-  readonly locale: AppLocale;
+  readonly locale: UiLocale;
   readonly commerce: CommerceSnapshot;
   readonly capabilities: UiBridgeCapabilities;
 }
@@ -285,7 +287,7 @@ export interface CreateAccountInput {
   readonly companyName: string;
   readonly currency: Currency;
   readonly bankCountry: BankCountry;
-  readonly locale: AppLocale;
+  readonly locale: ChequeLocale;
   readonly nextCheckNumber: number;
 }
 
@@ -325,7 +327,7 @@ export interface RestoreIntent {
   readonly backupPassphrase: string;
 }
 
-export function initialUiSession(locale: AppLocale = "en-US"): UiSessionState {
+export function initialUiSession(locale: UiLocale = "en-US"): UiSessionState {
   return {
     version: 1,
     route: "STARTUP",
@@ -366,3 +368,4 @@ export function pendingPrintFromState(state: EngineState): PendingPrintReference
     stockKey: latest.attempt.stockKey,
   };
 }
+

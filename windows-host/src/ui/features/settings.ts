@@ -1,6 +1,7 @@
 import type { PrinterDescriptor } from "../../../../src/host-contract.ts";
 import type { CommerceSnapshot } from "../../product/entitlement.ts";
 import type { EngineState } from "../../../../src/types.ts";
+import { GLOBAL_STOCK_PROFILES } from "../../../../src/global-stock-profiles.ts";
 import type { PayeesViewModel, SettingsViewModel, UiBridgeCapabilities, UiSessionState } from "../app-model.ts";
 
 export function payeesModel(
@@ -31,6 +32,7 @@ export function settingsModel(
     route,
     accounts: state.accounts,
     profiles: state.calibrations,
+    globalStockProfiles: GLOBAL_STOCK_PROFILES,
     printers,
     locale: session.locale,
     commerce,
@@ -41,3 +43,4 @@ export function settingsModel(
 export function isSettingsRoute(route: string): route is SettingsViewModel["route"] {
   return route === "SETTINGS" || route.startsWith("SETTINGS_");
 }
+

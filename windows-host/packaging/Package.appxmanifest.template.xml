@@ -11,7 +11,7 @@
   <Properties>
     <DisplayName>Check Printer &amp; Check Writer</DisplayName>
     <PublisherDisplayName>${MS_STORE_PUBLISHER_DISPLAY_NAME}</PublisherDisplayName>
-    <Description>Create, verify, save and print US and Canadian cheques locally.</Description>
+    <Description>Create, verify, save and print cheques locally using measured country formats.</Description>
     <Logo>Assets\Square44x44Logo.png</Logo>
   </Properties>
   <Resources>
@@ -25,7 +25,7 @@
   <Applications>
     <Application Id="CheckPrinterCheckWriter" Executable="app\CheckPrinterCheckWriter.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements DisplayName="Check Printer &amp; Check Writer"
-                          Description="Create, verify, save and print US and Canadian cheques locally."
+                          Description="Create, verify, save and print cheques locally using measured country formats."
                           BackgroundColor="#FFFFFF"
                           Square44x44Logo="Assets\Square44x44Logo.png"
                           Square150x150Logo="Assets\Square150x150Logo.png" />
@@ -35,3 +35,4 @@
     <rescap:Capability Name="runFullTrust" />
   </Capabilities>
 </Package>
+

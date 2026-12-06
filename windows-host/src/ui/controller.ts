@@ -3,8 +3,8 @@ import type { RegisterQuery } from "../../../src/register.ts";
 import type {
   Account,
   Address,
-  AppLocale,
   CalibrationProfile,
+  ChequeLocale,
   CheckRecord,
   LayoutKind,
   Payee,
@@ -40,6 +40,7 @@ import { outputModel, printOutcomeModel } from "./features/output.ts";
 import { registerModel } from "./features/register.ts";
 import { evaluateRouteGuard } from "./features/route-guards.ts";
 import { isSettingsRoute, payeesModel, settingsModel } from "./features/settings.ts";
+import type { UiLocale } from "./i18n.ts";
 
 const UI_STOCK_KEYS: Readonly<Record<LayoutKind, string>> = Object.freeze({
   VOUCHER_TOP: "WB-VOUCHER-TOP-LETTER-3.5-3.5-4.0",
@@ -52,7 +53,7 @@ const UI_STOCK_KEYS: Readonly<Record<LayoutKind, string>> = Object.freeze({
 export type UiModelListener = (model: AppViewModel, session: UiSessionState) => void;
 
 export interface UiControllerOptions {
-  readonly locale?: AppLocale;
+  readonly locale?: UiLocale;
   readonly now?: () => string;
 }
 
@@ -152,7 +153,6 @@ export class UiWorkflowController {
       this.#session = {
         ...this.#session,
         route: "ONBOARDING_LAYOUT",
-        locale: account.locale,
         selectedAccountId: account.id,
         onboarding: { ...this.#session.onboarding, accountId: account.id },
       };
@@ -204,24 +204,18 @@ export class UiWorkflowController {
 
   async saveOnboardingCalibration(
     name: string,
-    alignmentConfirmed = false,
+    _alignmentConfirmed = false,
   ): Promise<UiOperationResult<CalibrationProfile>> {
     return this.#runAction(async () => {
       const { accountId, layout, printerKey, globalStockProfileId } = this.#session.onboarding;
       if (!accountId || !layout || !printerKey) return this.#fail("BLOCKED", "ui.route.setupRequired", "SETUP_INCOMPLETE");
-      if (layout === "SINGLE_CHEQUE" && !alignmentConfirmed) {
-        return this.#fail("BLOCKED", "validation.guidedCalibrationRequired", "CALIBRATION_CONFIRMATION_REQUIRED");
-      }
-      let profile = await this.#bridge.createCalibration({
+      const profile = await this.#bridge.createCalibration({
         accountId,
         layout,
         printerKey,
         name,
         globalStockProfileId,
       });
-      if (layout === "SINGLE_CHEQUE") {
-        profile = await this.#bridge.confirmGuidedCalibration(profile.id);
-      }
       this.#session = {
         ...this.#session,
         route: "HOME",
@@ -604,7 +598,7 @@ export class UiWorkflowController {
     });
   }
 
-  async setLocale(locale: AppLocale): Promise<UiOperationResult> {
+  async setLocale(locale: UiLocale): Promise<UiOperationResult> {
     return this.#runAction(async () => {
       this.#session = { ...this.#session, locale };
       return undefined;
@@ -615,7 +609,7 @@ export class UiWorkflowController {
     return this.#runAction(async () => {
       const profile = this.#selectedProfile();
       if (!profile) return this.#fail("BLOCKED", "state.calibration.empty.body", "CALIBRATION_REQUIRED");
-      return this.#bridge.sampleJob(profile.id, this.#session.selectedPrinterKey ?? profile.printerKey, this.#session.locale);
+      return this.#bridge.sampleJob(profile.id, this.#session.selectedPrinterKey ?? profile.printerKey, this.#chequeLocale(profile));
     });
   }
 
@@ -623,7 +617,7 @@ export class UiWorkflowController {
     return this.#runAction(async () => {
       const profile = this.#selectedProfile();
       if (!profile) return this.#fail("BLOCKED", "state.calibration.empty.body", "CALIBRATION_REQUIRED");
-      return this.#bridge.calibrationJob(profile.id, this.#session.selectedPrinterKey ?? profile.printerKey, this.#session.locale);
+      return this.#bridge.calibrationJob(profile.id, this.#session.selectedPrinterKey ?? profile.printerKey, this.#chequeLocale(profile));
     });
   }
 
@@ -648,6 +642,11 @@ export class UiWorkflowController {
 
   #selectedProfile(): CalibrationProfile | undefined {
     return this.#bridge.snapshot().calibrations.find((candidate) => candidate.id === this.#session.selectedCalibrationProfileId);
+  }
+
+  #chequeLocale(profile: CalibrationProfile): ChequeLocale {
+    const state = this.#bridge.snapshot();
+    return state.accounts.find((candidate) => candidate.id === profile.accountId)?.locale ?? "en-US";
   }
 
   #finishOutcome(outcome: NativePrintOutcome, checkId = this.#session.activeDraftId): void {
@@ -787,3 +786,4 @@ export function nothingPrinted(
 ): NativePrintOutcome {
   return { kind: "NOT_PRINTED", reasonCode, deliveryEvidence };
 }
+

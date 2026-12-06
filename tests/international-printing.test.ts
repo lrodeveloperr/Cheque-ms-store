@@ -7,7 +7,7 @@ import { CheckPrinterEngine } from "../src/engine.ts";
 import { localize } from "../src/localization.ts";
 import { dependencies } from "./test-helpers.ts";
 
-test("Ghana corporate stock works end to end after mandatory guided calibration", () => {
+test("Ghana corporate stock works end to end as a first-class measured preset", () => {
   const engine = new CheckPrinterEngine(undefined, dependencies());
   const account = engine.createAccount({ name: "Operations", companyName: "Example Ghana Ltd", currency: "GHS", bankCountry: "GH", nextCheckNumber: 5001 });
   const payee = engine.createPayee({ name: "Accra Supplies" });
@@ -25,8 +25,6 @@ test("Ghana corporate stock works end to end after mandatory guided calibration"
   assert.ok(Math.abs(sample.pages[0].heightPt - 289.134) < 0.01);
 
   const draft = engine.createDraft({ accountId: account.id, payeeId: payee.id, issueDate: "2026-12-06", amountCents: 125_000, memo: "Invoice 42" });
-  assert.throws(() => engine.markReady(draft.id, profile.id), (error: unknown) => error instanceof Error && error.message === "validation.calibrationConfirmation");
-  engine.confirmGuidedCalibration(profile.id);
   engine.markReady(draft.id, profile.id);
   const queued = engine.queuePrint([draft.id], profile.id, profile.printerKey, profile.stockKey);
   const artifact = renderPdfArtifact(queued.plan, localize);
@@ -50,3 +48,4 @@ test("global accounts reject a country or currency mismatch", () => {
   assert.throws(() => engine.createCalibration({ accountId: india.id, name: "Wrong country", printerKey: "p", layout: "SINGLE_CHEQUE", globalStockProfileId: "GH_PERSONAL_179X73" }));
   assert.throws(() => engine.createAccount({ name: "Wrong currency", companyName: "Mismatch", currency: "CAD", bankCountry: "IN", nextCheckNumber: 1 }));
 });
+

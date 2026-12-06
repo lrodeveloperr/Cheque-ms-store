@@ -18,11 +18,16 @@ import {
 test("Store identity, add-on model and locked catalog targets are explicit", () => {
   assert.equal(STORE_PRODUCT.storeTitle, "Check Printer & Check Writer");
   assert.equal(STORE_PRODUCT.storeTitle.length, 28);
-  assert.deepEqual(STORE_PRODUCT.localizedStoreTitles, {
-    "en-US": "Check Printer & Check Writer",
-    "en-CA": "Check Printer & Check Writer",
-    "fr-CA": "Impression et rédaction de chèques",
-  });
+  assert.equal(STORE_PRODUCT.localizedStoreTitles["en-US"], "Check Printer & Check Writer");
+  assert.equal(STORE_PRODUCT.localizedStoreTitles["en-CA"], "Cheque Printer & Cheque Writer");
+  assert.equal(STORE_PRODUCT.localizedStoreTitles["en-GB"], "Cheque Printer & Cheque Writer");
+  assert.equal(STORE_PRODUCT.localizedStoreTitles["en-AU"], "Cheque Printer & Cheque Writer");
+  assert.equal(STORE_PRODUCT.localizedStoreTitles["fr-CA"], "Logiciel d’impression de chèques");
+  assert.ok(Object.keys(STORE_PRODUCT.localizedStoreTitles).length >= 40);
+  for (const [locale, title] of Object.entries(STORE_PRODUCT.localizedStoreTitles)) {
+    assert.ok(title.trim().length > 0, locale);
+    assert.ok(title.length <= 50, `${locale}:${title}`);
+  }
   assert.equal(STORE_PRODUCT.publisherDisplayName, "WorksBien Studios Inc.");
   assert.equal(STORE_PRODUCT.lifetimeAddOn.inAppOfferToken, "lifetime_unlock");
   assert.equal(STORE_PRODUCT.lifetimeAddOn.productKind, "DURABLE");
@@ -170,3 +175,4 @@ test("the native bridge source uses StoreContext, HWND ownership and FormattedPr
   assert.match(program, /StorePurchaseStatus\.NetworkError[\s\S]*Failure\("OFFLINE", true/);
   assert.match(program, /StorePurchaseStatus\.ServerError[\s\S]*Failure\("STORE_UNAVAILABLE", true/);
 });
+

@@ -6,8 +6,8 @@ import type { RegisterQuery, RegisterReport, RegisterRow } from "../../../src/re
 import type {
   Account,
   Address,
-  AppLocale,
   BankCountry,
+  ChequeLocale,
   CalibrationProfile,
   CheckRecord,
   Currency,
@@ -73,12 +73,12 @@ export interface UiApplicationBridge {
   confirmMisprintedAsPrinted(checkId: string): Promise<CheckRecord>;
   voidCheck(checkId: string, reason: string): Promise<CheckRecord>;
   setCleared(checkId: string, cleared: boolean, clearedDate?: string): Promise<CheckRecord>;
-  sampleJob(profileId: string, printerKey: string, locale?: AppLocale): Promise<ExactPrintJob>;
-  calibrationJob(profileId: string, printerKey: string, locale?: AppLocale): Promise<ExactPrintJob>;
+  sampleJob(profileId: string, printerKey: string, locale?: ChequeLocale): Promise<ExactPrintJob>;
+  calibrationJob(profileId: string, printerKey: string, locale?: ChequeLocale): Promise<ExactPrintJob>;
   saveNonNegotiablePdf(job: ExactPrintJob, destinationPath: string): Promise<UiOperationResult<{ pdfSha256: string }>>;
   printNonNegotiable(job: ExactPrintJob): Promise<UiOperationResult<NativePrintOutcome>>;
-  exportRegister(query: RegisterQuery, locale: AppLocale): string;
-  saveRegisterExport(query: RegisterQuery, locale: AppLocale, destinationPath: string): Promise<UiOperationResult>;
+  exportRegister(query: RegisterQuery, locale: ChequeLocale): string;
+  saveRegisterExport(query: RegisterQuery, locale: ChequeLocale, destinationPath: string): Promise<UiOperationResult>;
   createBackup(intent: BackupIntent): Promise<UiOperationResult>;
   restoreBackup(intent: RestoreIntent): Promise<UiOperationResult>;
   initializeCommerce(): Promise<CommerceSnapshot>;
@@ -86,7 +86,7 @@ export interface UiApplicationBridge {
   purchaseLifetime(locale: LaunchHostLocale): Promise<CommerceActionResult>;
   restoreLifetime(): Promise<CommerceActionResult>;
   queryRegister(query: RegisterQuery): readonly RegisterRow[];
-  registerReport(query: RegisterQuery, locale: AppLocale): RegisterReport;
+  registerReport(query: RegisterQuery, locale: ChequeLocale): RegisterReport;
   reconciliation(accountId: string): ReconciliationSummary;
 }
 
@@ -224,29 +224,29 @@ abstract class BaseUiBridge implements UiApplicationBridge {
   setCleared(checkId: string, cleared: boolean, clearedDate?: string): Promise<CheckRecord> {
     return this.mutate((engine) => engine.setCleared(checkId, cleared, clearedDate));
   }
-  async sampleJob(profileId: string, printerKey: string, locale?: AppLocale): Promise<ExactPrintJob> {
+  async sampleJob(profileId: string, printerKey: string, locale?: ChequeLocale): Promise<ExactPrintJob> {
     const engine = previewEngine(this.snapshot());
     const plan = engine.samplePlan(profileId, printerKey, locale);
     return exactPrintJob(plan, printerKey, hashPrintPlan(plan));
   }
-  async calibrationJob(profileId: string, printerKey: string, locale?: AppLocale): Promise<ExactPrintJob> {
+  async calibrationJob(profileId: string, printerKey: string, locale?: ChequeLocale): Promise<ExactPrintJob> {
     const engine = previewEngine(this.snapshot());
     const plan = engine.calibrationPlan(profileId, printerKey, locale);
     return exactPrintJob(plan, printerKey, hashPrintPlan(plan));
   }
-  exportRegister(query: RegisterQuery, locale: AppLocale): string {
+  exportRegister(query: RegisterQuery, locale: ChequeLocale): string {
     return previewEngine(this.snapshot()).exportFilteredRegister(query, locale);
   }
   queryRegister(query: RegisterQuery): readonly RegisterRow[] {
     return previewEngine(this.snapshot()).queryRegister(query);
   }
-  registerReport(query: RegisterQuery, locale: AppLocale): RegisterReport {
+  registerReport(query: RegisterQuery, locale: ChequeLocale): RegisterReport {
     return previewEngine(this.snapshot()).registerReport(query, locale);
   }
   reconciliation(accountId: string): ReconciliationSummary {
     return previewEngine(this.snapshot()).reconciliation(accountId);
   }
-  async saveRegisterExport(_query: RegisterQuery, _locale: AppLocale, _destinationPath: string): Promise<UiOperationResult> {
+  async saveRegisterExport(_query: RegisterQuery, _locale: ChequeLocale, _destinationPath: string): Promise<UiOperationResult> {
     return unavailable("ui.notAvailable.fileExport", "FILE_EXPORT_PORT_REQUIRED");
   }
   async createBackup(_intent: BackupIntent): Promise<UiOperationResult> {
@@ -342,7 +342,7 @@ export class PreUiApplicationBridge extends BaseUiBridge {
     return { ok: true, value: outcome };
   }
 
-  async saveRegisterExport(query: RegisterQuery, locale: AppLocale, destinationPath: string): Promise<UiOperationResult> {
+  async saveRegisterExport(query: RegisterQuery, locale: ChequeLocale, destinationPath: string): Promise<UiOperationResult> {
     if (!this.#files) return super.saveRegisterExport(query, locale, destinationPath);
     await this.#files.writeText(destinationPath, this.exportRegister(query, locale));
     return { ok: true, value: undefined, message: { key: "ui.register.exportSuccess" } };
@@ -465,7 +465,7 @@ export class MemoryUiApplicationBridge extends BaseUiBridge {
 
 export function createDevelopmentUiBridge(
   country: BankCountry = "US",
-  locale: AppLocale = country === "US" ? "en-US" : "en-CA",
+  locale: ChequeLocale = country === "US" ? "en-US" : "en-CA",
 ): MemoryUiApplicationBridge {
   let sequence = 0;
   const now = () => "2026-09-19T12:00:00.000Z";
@@ -507,3 +507,4 @@ export function createDevelopmentUiBridge(
 export function isDomainFailure(error: unknown): error is DomainError {
   return error instanceof DomainError;
 }
+

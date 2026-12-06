@@ -295,7 +295,8 @@ export function buildCheckPrintPlan(input: { checks: CheckRecord[]; payees: Paye
   if (stock) {
     invariant(stock.countryCode === input.bankCountry, "VALIDATION_ERROR", "The cheque standard must match the bank country.", { expected: input.bankCountry, actual: stock.countryCode }, "validation.stockProfile");
     invariant(stock.currencyCodes.includes(input.checks[0].currency), "VALIDATION_ERROR", "The cheque currency is not supported by the selected country standard.", { currency: input.checks[0].currency, stockProfileId: stock.id }, "validation.jurisdictionCurrency");
-    if (input.requireCalibrationConfirmation !== false) invariant(Boolean(input.profile.guidedCalibrationConfirmedAt), "VALIDATION_ERROR", "Confirm the printed calibration sample before creating a usable cheque output.", { stockProfileId: stock.id }, "validation.calibrationConfirmation");
+    // Measured country presets are first-class output formats. Calibration is
+    // available for printer drift but is never a country-support gate.
   }
   const locale = input.locale ?? (input.bankCountry === "CA" ? "en-CA" : "en-US");
   const layout = STOCK_LAYOUTS[input.profile.layout];
@@ -356,3 +357,4 @@ export function buildSamplePlan(profile: CalibrationProfile, currency: Currency,
 }
 
 export function hashPrintPlan(plan: PrintPlan): string { return hashCanonical(plan); }
+
