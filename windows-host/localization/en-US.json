@@ -551,5 +551,16 @@
   "purchase.outputPrice": "{price} per completed cheque",
   "purchase.zeroFreeOutput": "Draft and preview for free; payment is required for usable output.",
   "purchase.sameChequeRetry": "A failed print can retry the same cheque without another charge.",
-  "purchase.legacyLifetime": "Your existing lifetime purchase remains fully honoured."
+  "purchase.legacyLifetime": "Your existing lifetime purchase remains fully honoured.",
+  "home.simpleTitle": "What do you need to do?",
+  "home.simpleSubtitle": "Print one check now, or open your check system.",
+  "home.printNow": "Print a check now",
+  "home.printNowBody": "Enter the check, preview it, then print or save.",
+  "home.manageCheques": "Manage checks",
+  "home.manageChequesBody": "Continue drafts, duplicate payments and review recent work.",
+  "home.privateRegister": "Private local check system",
+  "home.recentHint": "Your printed, voided and spoiled checks will appear here.",
+  "home.recentSubtitle": "The last five checks on this device.",
+  "purchase.homePrice": "{price} only when you print or save",
+  "purchase.homePricePending": "Payment is requested only when you print or save"
 }

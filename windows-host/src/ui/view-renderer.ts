@@ -130,42 +130,38 @@ function checkRows(
 }
 
 function renderHome(model: HomeViewModel, localizer: UiLocalizer): string {
-  const account = model.selectedAccount;
-  const profile = model.selectedProfile;
   const ready = model.readiness === "READY";
-  const setupAction = model.canCreateCheque
-    ? ""
-    : routeButton(t(localizer, "action.openSettings", "Open settings"), model.readiness === "ACCOUNT_REQUIRED" ? "SETTINGS_ACCOUNTS" : "SETTINGS_CALIBRATION", "primary");
+  const setupRoute = model.readiness === "ACCOUNT_REQUIRED" ? "SETTINGS_ACCOUNTS" : "SETTINGS_CALIBRATION";
+  const printRoute = ready ? "CHEQUE_NEW" : setupRoute;
+  const outputPrice = model.commerce.entitlement === "LIFETIME"
+    ? t(localizer, "purchase.status.lifetime", "Lifetime access active")
+    : model.commerce.price?.formattedPrice
+      ? t(localizer, "purchase.homePrice", `${model.commerce.price.formattedPrice} only when you print or save`, { price: model.commerce.price.formattedPrice })
+      : t(localizer, "purchase.homePricePending", "Payment is requested only when you print or save");
   const recent = model.recentChecks.length > 0
-    ? `<div class="table-scroll"><table class="data-table"><thead><tr><th>${t(localizer, "register.column.number", "Number")}</th><th>${t(localizer, "register.column.date", "Date")}</th><th>${t(localizer, "register.column.payee", "Payee")}</th><th class="numeric">${t(localizer, "register.column.amount", "Amount")}</th><th>${t(localizer, "register.column.status", "Status")}</th></tr></thead><tbody>${checkRows(localizer, model.recentChecks)}</tbody></table></div>`
-    : `<div class="empty-message compact-empty"><span class="empty-icon" aria-hidden="true">#</span><strong>${t(localizer, "empty.recent", "No recent check activity.")}</strong><p>${t(localizer, "empty.register", "Printed, voided and spoiled checks will appear here.")}</p></div>`;
-  const stockName = profile?.layout === "VOUCHER_TOP"
-    ? t(localizer, "onboarding.slot.top", "Top")
-    : profile?.layout === "VOUCHER_MIDDLE"
-      ? t(localizer, "onboarding.slot.middle", "Middle")
-      : profile?.layout === "VOUCHER_BOTTOM"
-        ? t(localizer, "onboarding.slot.bottom", "Bottom")
-        : profile?.layout === "THREE_UP"
-          ? t(localizer, "onboarding.layout.threeUp", "Three checks")
-          : "—";
+    ? `<div class="table-scroll"><table class="data-table"><thead><tr><th>${t(localizer, "register.column.number", "Number")}</th><th>${t(localizer, "register.column.date", "Date")}</th><th>${t(localizer, "register.column.payee", "Payee")}</th><th class="numeric">${t(localizer, "register.column.amount", "Amount")}</th><th>${t(localizer, "register.column.status", "Status")}</th></tr></thead><tbody>${checkRows(localizer, model.recentChecks.slice(0, 5))}</tbody></table></div>`
+    : `<div class="empty-message compact-empty"><span class="empty-icon" aria-hidden="true">#</span><strong>${t(localizer, "empty.recent", "No recent cheque activity.")}</strong><p>${t(localizer, "home.recentHint", "Your printed, voided and spoiled cheques will appear here.")}</p></div>`;
+
   return `${heading(
-    t(localizer, "dashboard.title", "Operations desk"),
-    t(localizer, "dashboard.subtitle", "Prepare, print and reconcile business checks."),
-    setupAction,
+    t(localizer, "home.simpleTitle", "What do you need to do?"),
+    t(localizer, "home.simpleSubtitle", "Print one cheque now, or open your cheque system."),
   )}
-  <div class="readiness-row"><span class="readiness-pill" data-ready="${ready}">${escapeHtml(message(localizer, model.readinessMessage))}</span><span>${t(localizer, "app.dataSaved", "Changes save automatically on this device.")}</span></div>
-  <section class="metric-grid" aria-label="${escapeHtml(t(localizer, "a11y.readiness", "Print readiness summary"))}">
-    <article class="metric-card"><span>${t(localizer, "dashboard.metric.nextNumber", "Next physical number")}</span><strong>${escapeHtml(model.nextCheckNumber ?? "—")}</strong><small>${escapeHtml(account?.currency ?? "")}</small></article>
-    <article class="metric-card"><span>${t(localizer, "dashboard.metric.printer", "Printer")}</span><strong>${profile ? t(localizer, "printer.available", "Available") : "—"}</strong><small>${escapeHtml(profile?.printerKey ?? t(localizer, "action.choosePrinter", "Choose printer"))}</small></article>
-    <article class="metric-card"><span>${t(localizer, "dashboard.metric.stock", "Stock layout")}</span><strong>${escapeHtml(stockName)}</strong><small>${profile ? `Letter · ${escapeHtml(profile.layout.replaceAll("_", " "))}` : escapeHtml(t(localizer, "empty.stock", "Add a stock profile"))}</small></article>
-    <article class="metric-card"><span>${t(localizer, "dashboard.metric.outputPrice", "Completed cheque")}</span><strong>${model.commerce.entitlement === "LIFETIME" ? "∞" : escapeHtml(model.commerce.price?.formattedPrice ?? "—")}</strong><small>${model.commerce.entitlement === "LIFETIME" ? t(localizer, "purchase.status.lifetime", "Lifetime access active") : t(localizer, "purchase.afterPreview", "Charged only at final output")}</small></article>
+  <section class="home-start-grid" aria-label="${escapeHtml(t(localizer, "home.simpleTitle", "What do you need to do?"))}">
+    <button class="home-start-card home-start-primary" type="button" data-route-target="${printRoute}">
+      <span class="home-start-icon">${icon("printer")}</span>
+      <span class="home-start-copy"><strong>${t(localizer, "home.printNow", "Print a cheque now")}</strong><small>${t(localizer, "home.printNowBody", "Enter the cheque, preview it, then print or save.")}</small></span>
+      <span class="home-start-meta">${escapeHtml(outputPrice)}</span>
+      <span class="home-start-arrow" aria-hidden="true">→</span>
+    </button>
+    <button class="home-start-card" type="button" data-route-target="CHEQUES">
+      <span class="home-start-icon">${icon("list-check")}</span>
+      <span class="home-start-copy"><strong>${t(localizer, "home.manageCheques", "Manage cheques")}</strong><small>${t(localizer, "home.manageChequesBody", "Continue drafts, duplicate payments and review recent work.")}</small></span>
+      <span class="home-start-meta">${t(localizer, "home.privateRegister", "Private local cheque system")}</span>
+      <span class="home-start-arrow" aria-hidden="true">→</span>
+    </button>
   </section>
-  <div class="dashboard-grid">
-    <section class="panel"><div class="panel-heading"><div><h2>${t(localizer, "dashboard.activity", "Recent activity")}</h2><p>${t(localizer, "register.empty", "Printed checks will appear here automatically.")}</p></div>${routeButton(t(localizer, "action.viewRegister", "View register"), "REGISTER")}</div>${recent}</section>
-    <aside class="panel setup-panel"><div class="panel-heading"><div><h2>${t(localizer, "dashboard.readiness", "Print readiness")}</h2><p>${ready ? t(localizer, "dashboard.allReady", "Account, stock and printer are ready.") : t(localizer, "dashboard.notReady", "Complete the items below.")}</p></div></div>
-      <ol class="setup-list">${model.checklist.map((item, index) => `<li><span class="setup-index">${index + 1}</span><div><strong>${escapeHtml(t(localizer, item.titleKey, item.id))}</strong><small>${item.complete ? t(localizer, "state.common.success.title", "Complete") : t(localizer, "a11y.required", "Required")}</small></div><span class="setup-badge" data-complete="${item.complete}">${item.complete ? "✓" : "!"}</span></li>`).join("")}</ol>
-    </aside>
-  </div>`;
+  <div class="readiness-row home-readiness"><span class="readiness-pill" data-ready="${ready}">${escapeHtml(message(localizer, model.readinessMessage))}</span><span>${t(localizer, "app.dataSaved", "Changes save automatically on this device.")}</span>${ready ? "" : routeButton(t(localizer, "action.finishSetup", "Finish setup"), setupRoute)}</div>
+  <section class="panel home-recent"><div class="panel-heading"><div><h2>${t(localizer, "dashboard.activity", "Recent activity")}</h2><p>${t(localizer, "home.recentSubtitle", "The last five cheques on this device.")}</p></div>${routeButton(t(localizer, "action.viewRegister", "View register"), "REGISTER")}</div>${recent}</section>`;
 }
 
 function onboardingStep(model: OnboardingViewModel): number {

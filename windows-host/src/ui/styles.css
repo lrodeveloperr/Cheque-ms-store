@@ -413,3 +413,74 @@ html.forced-colors .button-danger { color: HighlightText; background: Highlight;
   .metric-card, .panel, .state-surface, .shell-dialog { background: var(--surface); }
   .button-secondary:hover { background: #2b3a48; }
 }
+
+
+/* Fast-path home: one urgent output path and one bookkeeping path. */
+.home-start-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.home-start-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon copy arrow"
+    "icon meta arrow";
+  align-items: center;
+  gap: 7px 16px;
+  min-height: 164px;
+  padding: 24px;
+  color: var(--ink);
+  text-align: left;
+  background: rgba(255, 255, 255, .92);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(24, 37, 55, .06);
+}
+.home-start-card:hover {
+  border-color: #9fc7e4;
+  box-shadow: 0 12px 32px rgba(24, 37, 55, .1);
+  transform: translateY(-1px);
+}
+.home-start-card:active { transform: translateY(0); }
+.home-start-primary {
+  color: #fff;
+  background: linear-gradient(135deg, #0b6cad, #155c91);
+  border-color: #0b5e97;
+}
+.home-start-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  color: var(--blue-650);
+  background: var(--blue-100);
+  border-radius: 10px;
+}
+.home-start-primary .home-start-icon {
+  color: #fff;
+  background: rgba(255, 255, 255, .16);
+}
+.home-start-copy { grid-area: copy; min-width: 0; }
+.home-start-copy strong { display: block; font-size: 1.15rem; }
+.home-start-copy small {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.45;
+}
+.home-start-primary .home-start-copy small,
+.home-start-primary .home-start-meta { color: rgba(255, 255, 255, .82); }
+.home-start-meta { grid-area: meta; color: var(--quiet); font-size: .68rem; font-weight: 650; }
+.home-start-arrow { grid-area: arrow; font-size: 1.45rem; }
+.home-readiness { margin-top: 16px; }
+.home-readiness .button { margin-left: auto; }
+.home-recent { margin-top: 16px; }
+@media (max-width: 850px) {
+  .home-start-grid { grid-template-columns: 1fr; }
+  .home-start-card { min-height: 140px; }
+}

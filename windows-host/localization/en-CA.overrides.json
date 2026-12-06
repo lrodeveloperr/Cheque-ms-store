@@ -119,5 +119,16 @@
   "a11y.errorSummary.one": "There is 1 item to correct.",
   "a11y.errorSummary.other": "There are {count} items to correct.",
   "ui.route.draftRequired": "Create or select a draft cheque before opening this page.",
-  "ui.route.queuedJobRequired": "Queue a verified cheque before confirming the print result."
+  "ui.route.queuedJobRequired": "Queue a verified cheque before confirming the print result.",
+  "home.simpleTitle": "What do you need to do?",
+  "home.simpleSubtitle": "Print one cheque now, or open your cheque system.",
+  "home.printNow": "Print a cheque now",
+  "home.printNowBody": "Enter the cheque, preview it, then print or save.",
+  "home.manageCheques": "Manage cheques",
+  "home.manageChequesBody": "Continue drafts, duplicate payments and review recent work.",
+  "home.privateRegister": "Private local cheque system",
+  "home.recentHint": "Your printed, voided and spoiled cheques will appear here.",
+  "home.recentSubtitle": "The last five cheques on this device.",
+  "purchase.homePrice": "{price} only when you print or save",
+  "purchase.homePricePending": "Payment is requested only when you print or save"
 }

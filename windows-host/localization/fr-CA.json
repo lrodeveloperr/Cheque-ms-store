@@ -551,5 +551,16 @@
   "purchase.outputPrice": "{price} par chèque finalisé",
   "purchase.zeroFreeOutput": "La saisie et l’aperçu sont gratuits; le paiement est requis pour obtenir une sortie utilisable.",
   "purchase.sameChequeRetry": "En cas d’échec d’impression, le même chèque peut être réessayé sans nouveau paiement.",
-  "purchase.legacyLifetime": "Votre achat à vie existant reste entièrement valable."
+  "purchase.legacyLifetime": "Votre achat à vie existant reste entièrement valable.",
+  "home.simpleTitle": "Que voulez-vous faire?",
+  "home.simpleSubtitle": "Imprimez un chèque maintenant ou ouvrez votre système de chèques.",
+  "home.printNow": "Imprimer un chèque maintenant",
+  "home.printNowBody": "Saisissez le chèque, vérifiez l’aperçu, puis imprimez-le ou enregistrez-le.",
+  "home.manageCheques": "Gérer les chèques",
+  "home.manageChequesBody": "Reprenez les brouillons, dupliquez des paiements et consultez les travaux récents.",
+  "home.privateRegister": "Système de chèques privé et local",
+  "home.recentHint": "Vos chèques imprimés, annulés et gâchés apparaîtront ici.",
+  "home.recentSubtitle": "Les cinq derniers chèques sur cet appareil.",
+  "purchase.homePrice": "{price} seulement à l’impression ou à l’enregistrement",
+  "purchase.homePricePending": "Le paiement est demandé uniquement à l’impression ou à l’enregistrement"
 }
