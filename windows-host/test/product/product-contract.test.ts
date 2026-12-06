@@ -22,7 +22,7 @@ test("Store identity, add-on model and locked catalog targets are explicit", () 
   assert.equal(STORE_PRODUCT.localizedStoreTitles["en-CA"], "Cheque Printer & Cheque Writer");
   assert.equal(STORE_PRODUCT.localizedStoreTitles["en-GB"], "Cheque Printer & Cheque Writer");
   assert.equal(STORE_PRODUCT.localizedStoreTitles["en-AU"], "Cheque Printer & Cheque Writer");
-  assert.equal(STORE_PRODUCT.localizedStoreTitles["fr-CA"], "Logiciel d’impression de chèques");
+  assert.equal(STORE_PRODUCT.localizedStoreTitles["fr-CA"], "Impression et rédaction de chèques");
   assert.ok(Object.keys(STORE_PRODUCT.localizedStoreTitles).length >= 40);
   for (const [locale, title] of Object.entries(STORE_PRODUCT.localizedStoreTitles)) {
     assert.ok(title.trim().length > 0, locale);

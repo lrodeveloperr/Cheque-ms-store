@@ -33,7 +33,7 @@ export const STORE_PRODUCT = Object.freeze({
     "en-ZA": "Cheque Printer & Cheque Writer",
     "en-IE": "Cheque Printer & Cheque Writer",
     "en-SG": "Cheque Printer & Cheque Writer",
-    "fr-CA": "Logiciel d’impression de chèques",
+    "fr-CA": "Impression et rédaction de chèques",
     "af-ZA": "Tjekdrukker en Tjekskrywer",
     "ar-SA": "طباعة وكتابة الشيكات",
     "bn-BD": "চেক প্রিন্টার ও চেক রাইটার",
