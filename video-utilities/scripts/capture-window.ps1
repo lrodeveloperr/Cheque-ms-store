@@ -17,6 +17,8 @@ public static class NativeCapture {
 }
 "@
 
+$crashLog = Join-Path $env:RUNNER_TEMP ("worksbien-app-crash-" + [Guid]::NewGuid().ToString("N") + ".txt")
+$env:WORKSBIEN_CRASH_LOG = $crashLog
 $process = Start-Process $Executable -ArgumentList "--demo=$State", "--culture=$Culture" -PassThru
 try {
     $deadline = [DateTime]::UtcNow.AddSeconds(30)
@@ -24,7 +26,11 @@ try {
         Start-Sleep -Milliseconds 500
         $process.Refresh()
     } while ($process.MainWindowHandle -eq 0 -and [DateTime]::UtcNow -lt $deadline)
-    if ($process.MainWindowHandle -eq 0) { throw "The app window did not become available." }
+    if ($process.MainWindowHandle -eq 0) {
+        $process.Refresh()
+        $diagnostic = if (Test-Path $crashLog) { Get-Content $crashLog -Raw } elseif ($process.HasExited) { "Process exited with code $($process.ExitCode)." } else { "Process is running but the hosted runner does not expose its window handle." }
+        throw "The app window did not become available. $diagnostic"
+    }
     Start-Sleep -Seconds 2
     $rect = New-Object NativeCapture+RECT
     [NativeCapture]::GetWindowRect($process.MainWindowHandle, [ref]$rect) | Out-Null
@@ -39,5 +45,7 @@ try {
     $bitmap.Dispose()
 } finally {
     Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+    Remove-Item $crashLog -Force -ErrorAction SilentlyContinue
+    Remove-Item Env:\WORKSBIEN_CRASH_LOG -ErrorAction SilentlyContinue
 }
 

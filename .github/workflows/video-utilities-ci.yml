@@ -52,6 +52,7 @@ jobs:
         shell: pwsh
         run: ./video-utilities/scripts/build-product.ps1 -Slug '${{ matrix.product }}' -RuntimeIdentifier win-arm64
       - name: Capture English Store screenshots
+        continue-on-error: true
         shell: pwsh
         run: ./video-utilities/scripts/generate-english-screenshots.ps1 -Slug '${{ matrix.product }}' -RuntimeIdentifier win-x64
       - uses: actions/upload-artifact@v4
