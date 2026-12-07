@@ -21,12 +21,33 @@ public sealed partial class MainWindow : Window
     private readonly StorePurchaseService _purchaseService;
     private string? _inputPath;
     private bool _busy;
+    private TextBlock ProductTitle = null!;
+    private TextBlock ProductTagline = null!;
+    private FontIcon ProductGlyph = null!;
+    private Button NewProjectNav = null!;
+    private TextBlock PrivacyTitle = null!;
+    private TextBlock PrivacyBody = null!;
+    private TextBlock CreateHeading = null!;
+    private TextBlock CreateIntro = null!;
+    private TextBlock SourceLabel = null!;
+    private TextBlock InputFileName = null!;
+    private TextBlock InputFileDetails = null!;
+    private Button ChooseButton = null!;
+    private TextBlock SettingsLabel = null!;
+    private StackPanel OptionsPanel = null!;
+    private FontIcon StatusGlyph = null!;
+    private TextBlock StatusTitle = null!;
+    private TextBlock StatusBody = null!;
+    private ProgressBar Progress = null!;
+    private Button PreviewButton = null!;
+    private Button ExportButton = null!;
 
     public MainWindow(ProductProfile profile, string? demoState)
     {
         _profile = profile;
         _purchaseService = new StorePurchaseService(profile);
         InitializeComponent();
+        Content = BuildLayout();
         Title = profile.Title;
         ProductTitle.Text = profile.Title;
         ProductTagline.Text = profile.Tagline;
@@ -38,6 +59,86 @@ public sealed partial class MainWindow : Window
         ApplyLocalization();
         if (!string.IsNullOrWhiteSpace(demoState)) ApplyDemoState(demoState);
     }
+
+    private Grid BuildLayout()
+    {
+        var root = new Grid { Background = new SolidColorBrush(Colors.Transparent), RequestedTheme = ElementTheme.Light };
+        root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(260) });
+        root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+        var sidebar = new Border { Background = Brush(243, 245, 248), BorderBrush = Brush(220, 223, 228), BorderThickness = new Thickness(0, 0, 1, 0) };
+        var sideGrid = new Grid { Padding = new Thickness(24, 32, 20, 24) };
+        sideGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        sideGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        sideGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        sideGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        ProductGlyph = new FontIcon { FontSize = 26, Foreground = new SolidColorBrush(Colors.White), Glyph = "\uE7C5" };
+        sideGrid.Children.Add(new Border { Width = 56, Height = 56, HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(14), Background = Brush(10, 103, 216), Child = ProductGlyph });
+        ProductTitle = new TextBlock { FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+        ProductTagline = new TextBlock { Opacity = 0.68, TextWrapping = TextWrapping.Wrap };
+        var identity = new StackPanel { Margin = new Thickness(0, 18, 0, 0), Spacing = 7 };
+        identity.Children.Add(ProductTitle); identity.Children.Add(ProductTagline);
+        Grid.SetRow(identity, 1); sideGrid.Children.Add(identity);
+
+        NewProjectNav = NavButton("New project", true);
+        var navigation = new StackPanel { Margin = new Thickness(0, 34, 0, 0), Spacing = 10 };
+        navigation.Children.Add(NewProjectNav); navigation.Children.Add(NavButton("Recent exports", false)); navigation.Children.Add(NavButton("Settings", false));
+        Grid.SetRow(navigation, 2); sideGrid.Children.Add(navigation);
+
+        PrivacyTitle = new TextBlock { Text = "PRIVATE BY DESIGN", FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Opacity = 0.55 };
+        PrivacyBody = new TextBlock { Text = "Video processing stays on this PC.", FontSize = 12, TextWrapping = TextWrapping.Wrap, Opacity = 0.65 };
+        var privacy = new StackPanel { Spacing = 8 };
+        privacy.Children.Add(PrivacyTitle); privacy.Children.Add(PrivacyBody);
+        Grid.SetRow(privacy, 3); sideGrid.Children.Add(privacy);
+        sidebar.Child = sideGrid; root.Children.Add(sidebar);
+
+        var page = new Grid { Padding = new Thickness(44, 32, 44, 44), MaxWidth = 1160, HorizontalAlignment = HorizontalAlignment.Stretch };
+        for (var index = 0; index < 4; index++) page.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        CreateHeading = new TextBlock { Text = "Create a clean video", FontSize = 34, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+        CreateIntro = new TextBlock { Text = "Choose a file, adjust the essentials, then preview before export.", Opacity = 0.68 };
+        var header = new StackPanel { Spacing = 8 }; header.Children.Add(CreateHeading); header.Children.Add(CreateIntro); page.Children.Add(header);
+
+        SourceLabel = Eyebrow("SOURCE VIDEO");
+        InputFileName = new TextBlock { Text = "No video selected", FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+        InputFileDetails = new TextBlock { Text = "MP4, MOV, MKV, AVI and WebM", Opacity = 0.65 };
+        var sourceText = new StackPanel { Spacing = 6 }; sourceText.Children.Add(SourceLabel); sourceText.Children.Add(InputFileName); sourceText.Children.Add(InputFileDetails);
+        ChooseButton = new Button { Content = "Choose video", Padding = new Thickness(18, 10, 18, 10), VerticalAlignment = VerticalAlignment.Center };
+        ChooseButton.Click += ChooseVideo_Click;
+        var sourceGrid = new Grid();
+        sourceGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); sourceGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        sourceGrid.Children.Add(sourceText); Grid.SetColumn(ChooseButton, 1); sourceGrid.Children.Add(ChooseButton);
+        var sourceCard = Card(sourceGrid); sourceCard.Margin = new Thickness(0, 28, 0, 0); Grid.SetRow(sourceCard, 1); page.Children.Add(sourceCard);
+
+        SettingsLabel = Eyebrow("EXPORT SETTINGS");
+        OptionsPanel = new StackPanel { Spacing = 14 };
+        var optionsStack = new StackPanel { Spacing = 18 }; optionsStack.Children.Add(SettingsLabel); optionsStack.Children.Add(OptionsPanel);
+        var optionsCard = Card(optionsStack);
+        StatusGlyph = new FontIcon { Glyph = "\uE930", FontSize = 38, HorizontalAlignment = HorizontalAlignment.Left, Foreground = Brush(10, 103, 216) };
+        StatusTitle = new TextBlock { Text = "Choose a source video", FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+        StatusBody = new TextBlock { Text = "Your original file will never be changed.", Opacity = 0.68, TextWrapping = TextWrapping.Wrap };
+        Progress = new ProgressBar { Minimum = 0, Maximum = 100, Value = 0, Visibility = Visibility.Collapsed };
+        var statusStack = new StackPanel { Spacing = 16 };
+        statusStack.Children.Add(Eyebrow("READY WHEN YOU ARE")); statusStack.Children.Add(StatusGlyph); statusStack.Children.Add(StatusTitle); statusStack.Children.Add(StatusBody); statusStack.Children.Add(Progress);
+        var statusCard = Card(statusStack);
+        var settingsGrid = new Grid { Margin = new Thickness(0, 20, 0, 0), ColumnSpacing = 20 };
+        settingsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) }); settingsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
+        settingsGrid.Children.Add(optionsCard); Grid.SetColumn(statusCard, 1); settingsGrid.Children.Add(statusCard); Grid.SetRow(settingsGrid, 2); page.Children.Add(settingsGrid);
+
+        PreviewButton = new Button { Content = "Create free preview", Padding = new Thickness(20, 11, 20, 11), IsEnabled = false };
+        PreviewButton.Click += Preview_Click;
+        ExportButton = new Button { Content = "Unlock & export", Background = Brush(10, 103, 216), Foreground = new SolidColorBrush(Colors.White), Padding = new Thickness(20, 11, 20, 11), IsEnabled = false };
+        ExportButton.Click += Export_Click;
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 24, 0, 0) };
+        actions.Children.Add(PreviewButton); actions.Children.Add(ExportButton); Grid.SetRow(actions, 3); page.Children.Add(actions);
+        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = page }; Grid.SetColumn(scroll, 1); root.Children.Add(scroll);
+        return root;
+    }
+
+    private static Border Card(UIElement child) => new() { Padding = new Thickness(26), CornerRadius = new CornerRadius(16), Background = Brush(255, 255, 255), BorderBrush = Brush(220, 223, 228), BorderThickness = new Thickness(1), Child = child };
+    private static Button NavButton(string text, bool enabled) => new() { Content = text, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, IsEnabled = enabled };
+    private static TextBlock Eyebrow(string text) => new() { Text = text, FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Opacity = 0.58 };
+    private static SolidColorBrush Brush(byte red, byte green, byte blue, byte alpha = 255) => new(Windows.UI.Color.FromArgb(alpha, red, green, blue));
 
     private void ConfigureTitleBar()
     {
@@ -189,7 +290,7 @@ public sealed partial class MainWindow : Window
         StatusTitle.Text = title;
         StatusBody.Text = body;
         StatusGlyph.Foreground = positive
-            ? (Brush)Application.Current.Resources["AccentBrush"]
+            ? Brush(10, 103, 216)
             : new SolidColorBrush(Colors.OrangeRed);
     }
 
