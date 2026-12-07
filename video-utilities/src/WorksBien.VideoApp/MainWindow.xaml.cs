@@ -44,20 +44,27 @@ public sealed class MainWindow : Window
 
     public MainWindow(ProductProfile profile, string? demoState)
     {
+        TraceStage("MainWindow: constructor entered");
         _profile = profile;
         _purchaseService = new StorePurchaseService(profile);
         Content = BuildLayout();
+        TraceStage("MainWindow: layout created");
         Title = profile.Title;
         ProductTitle.Text = profile.Title;
         ProductTagline.Text = profile.Tagline;
         ProductGlyph.Glyph = GlyphFor(profile.Operation);
+        TraceStage("MainWindow: product bound");
         BuildOptions();
+        TraceStage("MainWindow: options built");
         ApplyLocalization();
+        TraceStage("MainWindow: localization applied");
         if (!string.IsNullOrWhiteSpace(demoState)) ApplyDemoState(demoState);
+        TraceStage("MainWindow: constructor completed");
     }
 
     private Grid BuildLayout()
     {
+        TraceStage("MainWindow: layout start");
         var root = new Grid { Background = Brush(248, 249, 251), RequestedTheme = ElementTheme.Light };
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(260) });
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -88,6 +95,7 @@ public sealed class MainWindow : Window
         privacy.Children.Add(PrivacyTitle); privacy.Children.Add(PrivacyBody);
         Grid.SetRow(privacy, 3); sideGrid.Children.Add(privacy);
         sidebar.Child = sideGrid; root.Children.Add(sidebar);
+        TraceStage("MainWindow: sidebar created");
 
         var page = new Grid { Padding = new Thickness(44, 32, 44, 44), MaxWidth = 1160, HorizontalAlignment = HorizontalAlignment.Stretch };
         for (var index = 0; index < 4; index++) page.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -128,6 +136,7 @@ public sealed class MainWindow : Window
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 24, 0, 0) };
         actions.Children.Add(PreviewButton); actions.Children.Add(ExportButton); Grid.SetRow(actions, 3); page.Children.Add(actions);
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = page }; Grid.SetColumn(scroll, 1); root.Children.Add(scroll);
+        TraceStage("MainWindow: content created");
         return root;
     }
 
@@ -135,6 +144,11 @@ public sealed class MainWindow : Window
     private static Button NavButton(string text, bool enabled) => new() { Content = text, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, IsEnabled = enabled };
     private static TextBlock Eyebrow(string text) => new() { Text = text, FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Opacity = 0.58 };
     private static SolidColorBrush Brush(byte red, byte green, byte blue, byte alpha = 255) => new(Windows.UI.Color.FromArgb(alpha, red, green, blue));
+    private static void TraceStage(string message)
+    {
+        var path = Environment.GetEnvironmentVariable("WORKSBIEN_CRASH_LOG");
+        if (!string.IsNullOrWhiteSpace(path)) File.AppendAllText(path, $"{DateTimeOffset.UtcNow:O} {message}{Environment.NewLine}");
+    }
 
     private void ConfigureTitleBar()
     {

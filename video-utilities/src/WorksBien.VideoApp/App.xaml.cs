@@ -21,6 +21,7 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        TraceStage("App: launch entered");
         var cultureArgument = Environment.GetCommandLineArgs()
             .FirstOrDefault(x => x.StartsWith("--culture=", StringComparison.OrdinalIgnoreCase))?
             .Split('=', 2)[1];
@@ -32,10 +33,19 @@ public partial class App : Application
         }
         var profilePath = Path.Combine(AppContext.BaseDirectory, "product.json");
         var profile = ProductProfileLoader.Load(profilePath);
+        TraceStage("App: profile loaded");
         var demoState = Environment.GetCommandLineArgs()
             .FirstOrDefault(x => x.StartsWith("--demo=", StringComparison.OrdinalIgnoreCase))?
             .Split('=', 2)[1];
         _window = new MainWindow(profile, demoState);
+        TraceStage("App: window constructed");
         _window.Activate();
+        TraceStage("App: window activated");
+    }
+
+    private static void TraceStage(string message)
+    {
+        var path = Environment.GetEnvironmentVariable("WORKSBIEN_CRASH_LOG");
+        if (!string.IsNullOrWhiteSpace(path)) File.AppendAllText(path, $"{DateTimeOffset.UtcNow:O} {message}{Environment.NewLine}");
     }
 }

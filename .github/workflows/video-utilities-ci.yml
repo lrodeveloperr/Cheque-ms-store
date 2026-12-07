@@ -30,13 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        product:
-          - date-time-stamp
-          - remove-silence
-          - censor-swear-words
-          - translate-subtitles
-          - repair-corrupt-video
-          - dashcam-gps
+        product: ${{ fromJSON(contains(github.event.head_commit.message, '[smoke]') && '["date-time-stamp"]' || '["date-time-stamp","remove-silence","censor-swear-words","translate-subtitles","repair-corrupt-video","dashcam-gps"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v5
