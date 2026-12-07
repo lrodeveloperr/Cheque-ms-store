@@ -18,6 +18,8 @@ public static class NativeCapture {
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint flags);
+  public static int GetWindowWidth(IntPtr window) { return GetWindowRect(window, out RECT rect) ? rect.Right - rect.Left : 0; }
+  public static int GetWindowHeight(IntPtr window) { return GetWindowRect(window, out RECT rect) ? rect.Bottom - rect.Top : 0; }
   public static IntPtr FindVisibleWindow(int processId) {
     IntPtr result = IntPtr.Zero;
     EnumWindows((window, _) => {
@@ -49,9 +51,10 @@ try {
         throw "The app window did not become available. $diagnostic"
     }
     Start-Sleep -Seconds 2
-    $rect = New-Object NativeCapture+RECT
-    [NativeCapture]::GetWindowRect($windowHandle, [ref]$rect) | Out-Null
-    $bitmap = New-Object Drawing.Bitmap ($rect.Right - $rect.Left), ($rect.Bottom - $rect.Top)
+    $width = [NativeCapture]::GetWindowWidth($windowHandle)
+    $height = [NativeCapture]::GetWindowHeight($windowHandle)
+    if ($width -lt 100 -or $height -lt 100) { throw "The app window returned an invalid capture size: ${width}x${height}." }
+    $bitmap = New-Object Drawing.Bitmap $width, $height
     $graphics = [Drawing.Graphics]::FromImage($bitmap)
     $hdc = $graphics.GetHdc()
     if (-not [NativeCapture]::PrintWindow($windowHandle, $hdc, 2)) { throw "Windows could not render the app window." }
