@@ -30,11 +30,17 @@ public static class NativeCapture {
   }
   public static IntPtr FindVisibleWindow(int processId) {
     IntPtr result = IntPtr.Zero;
+    long largestArea = 0;
     EnumWindows((window, _) => {
       GetWindowThreadProcessId(window, out uint owner);
-      if (owner == (uint)processId && IsWindowVisible(window) && GetWindowRect(window, out RECT rect) && rect.Right - rect.Left > 100 && rect.Bottom - rect.Top > 100) {
-        result = window;
-        return false;
+      if (owner == (uint)processId && GetWindowRect(window, out RECT rect)) {
+        long width = rect.Right - rect.Left;
+        long height = rect.Bottom - rect.Top;
+        long area = width * height;
+        if (width > 100 && height > 100 && area > largestArea) {
+          largestArea = area;
+          result = window;
+        }
       }
       return true;
     }, IntPtr.Zero);
