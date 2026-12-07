@@ -12,8 +12,24 @@ using System;
 using System.Runtime.InteropServices;
 public static class NativeCapture {
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+  public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint flags);
+  public static IntPtr FindVisibleWindow(int processId) {
+    IntPtr result = IntPtr.Zero;
+    EnumWindows((window, _) => {
+      GetWindowThreadProcessId(window, out uint owner);
+      if (owner == (uint)processId && IsWindowVisible(window) && GetWindowRect(window, out RECT rect) && rect.Right - rect.Left > 100 && rect.Bottom - rect.Top > 100) {
+        result = window;
+        return false;
+      }
+      return true;
+    }, IntPtr.Zero);
+    return result;
+  }
 }
 "@
 
@@ -25,19 +41,20 @@ try {
     do {
         Start-Sleep -Milliseconds 500
         $process.Refresh()
-    } while ($process.MainWindowHandle -eq 0 -and [DateTime]::UtcNow -lt $deadline)
-    if ($process.MainWindowHandle -eq 0) {
+        $windowHandle = [NativeCapture]::FindVisibleWindow($process.Id)
+    } while ($windowHandle -eq [IntPtr]::Zero -and [DateTime]::UtcNow -lt $deadline)
+    if ($windowHandle -eq [IntPtr]::Zero) {
         $process.Refresh()
         $diagnostic = if (Test-Path $crashLog) { Get-Content $crashLog -Raw } elseif ($process.HasExited) { "Process exited with code $($process.ExitCode)." } else { "Process is running but the hosted runner does not expose its window handle." }
         throw "The app window did not become available. $diagnostic"
     }
     Start-Sleep -Seconds 2
     $rect = New-Object NativeCapture+RECT
-    [NativeCapture]::GetWindowRect($process.MainWindowHandle, [ref]$rect) | Out-Null
+    [NativeCapture]::GetWindowRect($windowHandle, [ref]$rect) | Out-Null
     $bitmap = New-Object Drawing.Bitmap ($rect.Right - $rect.Left), ($rect.Bottom - $rect.Top)
     $graphics = [Drawing.Graphics]::FromImage($bitmap)
     $hdc = $graphics.GetHdc()
-    [NativeCapture]::PrintWindow($process.MainWindowHandle, $hdc, 2) | Out-Null
+    if (-not [NativeCapture]::PrintWindow($windowHandle, $hdc, 2)) { throw "Windows could not render the app window." }
     $graphics.ReleaseHdc($hdc)
     $graphics.Dispose()
     New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($Output))) | Out-Null
