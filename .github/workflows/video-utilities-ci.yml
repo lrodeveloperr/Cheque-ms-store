@@ -1,0 +1,68 @@
+name: Windows Video Utilities
+
+on:
+  push:
+    branches: [codex/windows-video-utilities-20261207]
+    paths:
+      - "video-utilities/**"
+      - ".github/workflows/video-utilities-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: video-utilities
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/WorksBien.Video.Core.Tests/WorksBien.Video.Core.Tests.csproj -c Release
+
+  package:
+    needs: test
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        product:
+          - date-time-stamp
+          - remove-silence
+          - censor-swear-words
+          - translate-subtitles
+          - repair-corrupt-video
+          - dashcam-gps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Download FFmpeg
+        shell: pwsh
+        run: ./video-utilities/scripts/download-ffmpeg.ps1
+      - name: Build x64 package
+        shell: pwsh
+        run: ./video-utilities/scripts/build-product.ps1 -Slug '${{ matrix.product }}' -RuntimeIdentifier win-x64
+      - name: Build ARM64 package
+        shell: pwsh
+        run: ./video-utilities/scripts/build-product.ps1 -Slug '${{ matrix.product }}' -RuntimeIdentifier win-arm64
+      - name: Capture English Store screenshots
+        shell: pwsh
+        run: ./video-utilities/scripts/generate-english-screenshots.ps1 -Slug '${{ matrix.product }}' -RuntimeIdentifier win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.product }}-release-candidate
+          path: |
+            video-utilities/artifacts/${{ matrix.product }}/win-x64/*.msix
+            video-utilities/artifacts/${{ matrix.product }}/win-x64/release-manifest.json
+            video-utilities/artifacts/${{ matrix.product }}/win-arm64/*.msix
+            video-utilities/artifacts/${{ matrix.product }}/win-arm64/release-manifest.json
+            video-utilities/artifacts/${{ matrix.product }}/store-assets/en-US/*.png
+          if-no-files-found: error
+          retention-days: 30
+

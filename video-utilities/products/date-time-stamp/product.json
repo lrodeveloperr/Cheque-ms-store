@@ -1,0 +1,40 @@
+{
+  "slug": "date-time-stamp",
+  "title": "Add Date & Time Stamp to Video",
+  "tagline": "Put a clear, accurate date and time on any video.",
+  "operation": "date-time-stamp",
+  "accent": "#0A67D8",
+  "icon": "clock-film",
+  "monetization": {
+    "model": "export-or-lifetime",
+    "primaryPrice": "$4.99 per export",
+    "secondaryPrice": "$29.99 lifetime",
+    "durableStoreId": "",
+    "consumableStoreId": ""
+  },
+  "options": [
+    { "key": "stampText", "label": "Stamp format", "type": "text", "default": "%{localtime:%Y-%m-%d %H\\:%M\\:%S}", "hint": "Date and time format" },
+    { "key": "position", "label": "Position", "type": "choice", "default": "bottom-right", "choices": ["bottom-right", "bottom-left", "top-right", "top-left"] },
+    { "key": "fontSize", "label": "Text size", "type": "choice", "default": "36", "choices": ["28", "36", "44", "54"] }
+  ],
+  "storeListings": {
+    "en-US": { "title": "Add Date & Time Stamp to Video", "shortDescription": "Add a clear date and time stamp to a video, locally on your PC." },
+    "de-DE": { "title": "Datum und Uhrzeit ins Video", "shortDescription": "Fügen Sie Videos lokal am PC einen klaren Datums- und Zeitstempel hinzu." },
+    "fr-FR": { "title": "Ajouter la date et l’heure à une vidéo", "shortDescription": "Ajoutez une date et une heure lisibles à vos vidéos, directement sur votre PC." },
+    "es-ES": { "title": "Añadir fecha y hora al vídeo", "shortDescription": "Añade una marca clara de fecha y hora a cualquier vídeo en tu PC." },
+    "pt-BR": { "title": "Adicionar data e hora ao vídeo", "shortDescription": "Adicione data e hora com clareza a qualquer vídeo, direto no PC." },
+    "it-IT": { "title": "Aggiungi data e ora al video", "shortDescription": "Aggiungi una data e un’ora leggibili a qualsiasi video sul PC." },
+    "ja-JP": { "title": "動画に日付と時刻を追加", "shortDescription": "PC上で動画に見やすい日付と時刻を追加します。" },
+    "ko-KR": { "title": "동영상에 날짜 및 시간 추가", "shortDescription": "PC에서 동영상에 선명한 날짜와 시간 스탬프를 추가하세요." },
+    "zh-CN": { "title": "给视频添加日期和时间", "shortDescription": "直接在电脑上为视频添加清晰的日期和时间。" },
+    "zh-TW": { "title": "為影片加入日期與時間", "shortDescription": "直接在電腦上為影片加入清楚的日期與時間。" },
+    "nl-NL": { "title": "Datum en tijd aan video toevoegen", "shortDescription": "Voeg lokaal op je pc een duidelijke datum- en tijdstempel toe." },
+    "pl-PL": { "title": "Dodaj datę i godzinę do filmu", "shortDescription": "Dodaj czytelną datę i godzinę do filmu bezpośrednio na komputerze." },
+    "tr-TR": { "title": "Videoya Tarih ve Saat Ekle", "shortDescription": "Bilgisayarınızda videolara net bir tarih ve saat damgası ekleyin." },
+    "ru-RU": { "title": "Добавить дату и время на видео", "shortDescription": "Добавьте четкую отметку даты и времени прямо на компьютере." },
+    "uk-UA": { "title": "Додати дату й час на відео", "shortDescription": "Додайте чітку позначку дати й часу безпосередньо на ПК." },
+    "ar-SA": { "title": "إضافة التاريخ والوقت إلى الفيديو", "shortDescription": "أضف تاريخًا ووقتًا واضحين إلى الفيديو محليًا على الكمبيوتر." },
+    "hi-IN": { "title": "वीडियो में तारीख और समय जोड़ें", "shortDescription": "अपने PC पर वीडियो में साफ़ तारीख और समय की मुहर जोड़ें।" },
+    "id-ID": { "title": "Tambahkan Tanggal & Waktu ke Video", "shortDescription": "Tambahkan cap tanggal dan waktu yang jelas langsung di PC Anda." }
+  }
+}
