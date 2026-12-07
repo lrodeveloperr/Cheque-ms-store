@@ -20,6 +20,22 @@ public static class NativeCapture {
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint flags);
   public static int GetWindowWidth(IntPtr window) { return GetWindowRect(window, out RECT rect) ? rect.Right - rect.Left : 0; }
   public static int GetWindowHeight(IntPtr window) { return GetWindowRect(window, out RECT rect) ? rect.Bottom - rect.Top : 0; }
+  public static void CaptureProcessWindow(int processId, string output) {
+    IntPtr window = FindVisibleWindow(processId);
+    if (window == IntPtr.Zero || !GetWindowRect(window, out RECT rect)) throw new InvalidOperationException("No persistent app window was available.");
+    int width = rect.Right - rect.Left;
+    int height = rect.Bottom - rect.Top;
+    if (width < 100 || height < 100) throw new InvalidOperationException($"The app window returned an invalid capture size: {width}x{height}.");
+    using (var bitmap = new System.Drawing.Bitmap(width, height))
+    using (var graphics = System.Drawing.Graphics.FromImage(bitmap)) {
+      IntPtr hdc = graphics.GetHdc();
+      bool rendered;
+      try { rendered = PrintWindow(window, hdc, 2); }
+      finally { graphics.ReleaseHdc(hdc); }
+      if (!rendered) throw new InvalidOperationException("Windows could not render the app window.");
+      bitmap.Save(output, System.Drawing.Imaging.ImageFormat.Png);
+    }
+  }
   public static IntPtr FindVisibleWindow(int processId) {
     IntPtr result = IntPtr.Zero;
     EnumWindows((window, _) => {
@@ -51,18 +67,9 @@ try {
         $diagnostic = if (Test-Path $crashLog) { Get-Content $crashLog -Raw } elseif ($process.HasExited) { "Process exited with code $($process.ExitCode)." } else { "Process is running but the hosted runner does not expose its window handle." }
         throw "The app window did not become available. $diagnostic"
     }
-    $width = [NativeCapture]::GetWindowWidth($windowHandle)
-    $height = [NativeCapture]::GetWindowHeight($windowHandle)
-    if ($width -lt 100 -or $height -lt 100) { throw "The app window returned an invalid capture size: ${width}x${height}." }
-    $bitmap = New-Object Drawing.Bitmap $width, $height
-    $graphics = [Drawing.Graphics]::FromImage($bitmap)
-    $hdc = $graphics.GetHdc()
-    if (-not [NativeCapture]::PrintWindow($windowHandle, $hdc, 2)) { throw "Windows could not render the app window." }
-    $graphics.ReleaseHdc($hdc)
-    $graphics.Dispose()
-    New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($Output))) | Out-Null
-    $bitmap.Save([IO.Path]::GetFullPath($Output), [Drawing.Imaging.ImageFormat]::Png)
-    $bitmap.Dispose()
+    $outputPath = [IO.Path]::GetFullPath($Output)
+    New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($outputPath)) | Out-Null
+    [NativeCapture]::CaptureProcessWindow($process.Id, $outputPath)
 } finally {
     Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
     Remove-Item $crashLog -Force -ErrorAction SilentlyContinue
