@@ -189,7 +189,7 @@ public sealed partial class MainWindow : Window
         StatusTitle.Text = title;
         StatusBody.Text = body;
         StatusGlyph.Foreground = positive
-            ? (Brush)Application.Current.Resources["AccentTextFillColorPrimaryBrush"]
+            ? (Brush)Application.Current.Resources["AccentBrush"]
             : new SolidColorBrush(Colors.OrangeRed);
     }
 
