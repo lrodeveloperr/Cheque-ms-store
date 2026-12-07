@@ -51,9 +51,6 @@ public sealed class MainWindow : Window
         ProductTitle.Text = profile.Title;
         ProductTagline.Text = profile.Tagline;
         ProductGlyph.Glyph = GlyphFor(profile.Operation);
-        SystemBackdrop = new MicaBackdrop { Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt };
-        ExtendsContentIntoTitleBar = true;
-        ConfigureTitleBar();
         BuildOptions();
         ApplyLocalization();
         if (!string.IsNullOrWhiteSpace(demoState)) ApplyDemoState(demoState);
@@ -61,7 +58,7 @@ public sealed class MainWindow : Window
 
     private Grid BuildLayout()
     {
-        var root = new Grid { Background = new SolidColorBrush(Colors.Transparent), RequestedTheme = ElementTheme.Light };
+        var root = new Grid { Background = Brush(248, 249, 251), RequestedTheme = ElementTheme.Light };
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(260) });
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
