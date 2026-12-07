@@ -13,7 +13,7 @@ using WinRT.Interop;
 
 namespace WorksBien.VideoApp;
 
-public sealed partial class MainWindow : Window
+public sealed class MainWindow : Window
 {
     private readonly ProductProfile _profile;
     private readonly Dictionary<string, Control> _optionControls = new(StringComparer.OrdinalIgnoreCase);
@@ -46,7 +46,6 @@ public sealed partial class MainWindow : Window
     {
         _profile = profile;
         _purchaseService = new StorePurchaseService(profile);
-        InitializeComponent();
         Content = BuildLayout();
         Title = profile.Title;
         ProductTitle.Text = profile.Title;
