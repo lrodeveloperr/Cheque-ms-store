@@ -39,6 +39,7 @@ $crashLog = Join-Path $env:RUNNER_TEMP ("worksbien-app-crash-" + [Guid]::NewGuid
 $env:WORKSBIEN_CRASH_LOG = $crashLog
 $process = Start-Process $Executable -ArgumentList "--demo=$State", "--culture=$Culture" -PassThru
 try {
+    Start-Sleep -Seconds 3
     $deadline = [DateTime]::UtcNow.AddSeconds(30)
     do {
         Start-Sleep -Milliseconds 500
@@ -50,7 +51,6 @@ try {
         $diagnostic = if (Test-Path $crashLog) { Get-Content $crashLog -Raw } elseif ($process.HasExited) { "Process exited with code $($process.ExitCode)." } else { "Process is running but the hosted runner does not expose its window handle." }
         throw "The app window did not become available. $diagnostic"
     }
-    Start-Sleep -Seconds 2
     $width = [NativeCapture]::GetWindowWidth($windowHandle)
     $height = [NativeCapture]::GetWindowHeight($windowHandle)
     if ($width -lt 100 -or $height -lt 100) { throw "The app window returned an invalid capture size: ${width}x${height}." }
