@@ -1,4 +1,5 @@
 using WorksBien.Video.Core;
+using Xunit;
 
 namespace WorksBien.Video.Core.Tests;
 
