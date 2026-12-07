@@ -1,0 +1,42 @@
+{
+  "slug": "translate-subtitles",
+  "title": "Translate Video Subtitles",
+  "tagline": "Translate timed subtitles and burn them into a clean video.",
+  "operation": "translate-subtitles",
+  "accent": "#008B82",
+  "icon": "subtitle-globe",
+  "monetization": {
+    "model": "usage-or-subscription",
+    "primaryPrice": "$4.99 per 30 minutes",
+    "secondaryPrice": "$12.99 monthly",
+    "durableStoreId": "",
+    "consumableStoreId": ""
+  },
+  "options": [
+    { "key": "subtitleFile", "label": "SRT subtitle file", "type": "text", "default": "", "hint": "C:\\Videos\\subtitles.srt" },
+    { "key": "sourceLanguage", "label": "Source language code", "type": "text", "default": "auto" },
+    { "key": "targetLanguage", "label": "Target language code", "type": "text", "default": "en" },
+    { "key": "endpoint", "label": "LibreTranslate-compatible endpoint", "type": "text", "default": "https://libretranslate.com/translate" },
+    { "key": "apiKey", "label": "API key (if required)", "type": "text", "default": "" }
+  ],
+  "storeListings": {
+    "en-US": { "title": "Translate Video Subtitles", "shortDescription": "Translate an SRT subtitle file and add the result to your video." },
+    "de-DE": { "title": "Video-Untertitel übersetzen", "shortDescription": "Übersetzen Sie SRT-Untertitel und fügen Sie sie direkt ins Video ein." },
+    "fr-FR": { "title": "Traduire les sous-titres vidéo", "shortDescription": "Traduisez un fichier SRT et ajoutez le résultat directement à la vidéo." },
+    "es-ES": { "title": "Traducir subtítulos de vídeo", "shortDescription": "Traduce un archivo SRT y añade el resultado directamente al vídeo." },
+    "pt-BR": { "title": "Traduzir legendas de vídeo", "shortDescription": "Traduza um arquivo SRT e adicione o resultado diretamente ao vídeo." },
+    "it-IT": { "title": "Traduci sottotitoli video", "shortDescription": "Traduci un file SRT e aggiungi il risultato direttamente al video." },
+    "ja-JP": { "title": "動画字幕を翻訳", "shortDescription": "SRT字幕を翻訳し、翻訳結果を動画に直接追加します。" },
+    "ko-KR": { "title": "동영상 자막 번역", "shortDescription": "SRT 자막을 번역하고 결과를 동영상에 바로 추가합니다." },
+    "zh-CN": { "title": "翻译视频字幕", "shortDescription": "翻译SRT字幕文件，并将结果直接添加到视频中。" },
+    "zh-TW": { "title": "翻譯影片字幕", "shortDescription": "翻譯SRT字幕檔，並將結果直接加入影片。" },
+    "nl-NL": { "title": "Video-ondertitels vertalen", "shortDescription": "Vertaal een SRT-bestand en voeg het resultaat direct aan de video toe." },
+    "pl-PL": { "title": "Tłumacz napisy do filmu", "shortDescription": "Przetłumacz napisy SRT i dodaj wynik bezpośrednio do filmu." },
+    "tr-TR": { "title": "Video Altyazılarını Çevir", "shortDescription": "SRT altyazısını çevirip sonucu doğrudan videoya ekleyin." },
+    "ru-RU": { "title": "Перевод субтитров видео", "shortDescription": "Переведите файл SRT и добавьте результат прямо в видео." },
+    "uk-UA": { "title": "Переклад субтитрів відео", "shortDescription": "Перекладіть файл SRT і додайте результат безпосередньо у відео." },
+    "ar-SA": { "title": "ترجمة ترجمات الفيديو", "shortDescription": "ترجم ملف SRT وأضف النتيجة مباشرة إلى الفيديو." },
+    "hi-IN": { "title": "वीडियो सबटाइटल का अनुवाद करें", "shortDescription": "SRT सबटाइटल का अनुवाद करके उसे सीधे वीडियो में जोड़ें।" },
+    "id-ID": { "title": "Terjemahkan Subtitle Video", "shortDescription": "Terjemahkan berkas SRT dan tambahkan hasilnya langsung ke video." }
+  }
+}

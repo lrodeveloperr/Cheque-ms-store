@@ -1,0 +1,39 @@
+{
+  "slug": "remove-silence",
+  "title": "Remove Silence From Video",
+  "tagline": "Cut quiet gaps automatically without learning an editor.",
+  "operation": "remove-silence",
+  "accent": "#7A2CE8",
+  "icon": "cut-wave",
+  "monetization": {
+    "model": "export-or-lifetime",
+    "primaryPrice": "$6.99 per export",
+    "secondaryPrice": "$39.99 lifetime",
+    "durableStoreId": "",
+    "consumableStoreId": ""
+  },
+  "options": [
+    { "key": "noiseThreshold", "label": "Quiet level", "type": "choice", "default": "-35dB", "choices": ["-45dB", "-40dB", "-35dB", "-30dB"] },
+    { "key": "minimumSilence", "label": "Minimum quiet gap", "type": "choice", "default": "0.65", "choices": ["0.35", "0.50", "0.65", "1.00", "1.50"] }
+  ],
+  "storeListings": {
+    "en-US": { "title": "Remove Silence From Video", "shortDescription": "Automatically cut silent gaps from meetings, lessons and recordings." },
+    "de-DE": { "title": "Stille aus Video entfernen", "shortDescription": "Schneiden Sie stille Stellen automatisch aus Besprechungen und Aufnahmen." },
+    "fr-FR": { "title": "Supprimer les silences d’une vidéo", "shortDescription": "Coupez automatiquement les silences des réunions, cours et enregistrements." },
+    "es-ES": { "title": "Eliminar silencios de un vídeo", "shortDescription": "Corta automáticamente los silencios de reuniones, clases y grabaciones." },
+    "pt-BR": { "title": "Remover silêncio do vídeo", "shortDescription": "Corte automaticamente pausas silenciosas de reuniões, aulas e gravações." },
+    "it-IT": { "title": "Rimuovi silenzi dal video", "shortDescription": "Taglia automaticamente le pause silenziose da riunioni e registrazioni." },
+    "ja-JP": { "title": "動画の無音部分を削除", "shortDescription": "会議、授業、録画の無音部分を自動でカットします。" },
+    "ko-KR": { "title": "동영상 무음 구간 제거", "shortDescription": "회의, 강의, 녹화 영상의 무음 구간을 자동으로 잘라냅니다." },
+    "zh-CN": { "title": "删除视频中的静音片段", "shortDescription": "自动剪掉会议、课程和录像中的静音间隔。" },
+    "zh-TW": { "title": "移除影片中的靜音片段", "shortDescription": "自動剪除會議、課程和錄影中的靜音間隔。" },
+    "nl-NL": { "title": "Stilte uit video verwijderen", "shortDescription": "Knip stille stukken automatisch uit vergaderingen en opnamen." },
+    "pl-PL": { "title": "Usuń ciszę z filmu", "shortDescription": "Automatycznie wycinaj ciche przerwy ze spotkań, lekcji i nagrań." },
+    "tr-TR": { "title": "Videodan Sessizliği Kaldır", "shortDescription": "Toplantı ve kayıtlardaki sessiz aralıkları otomatik kesin." },
+    "ru-RU": { "title": "Удалить тишину из видео", "shortDescription": "Автоматически вырезайте паузы из встреч, уроков и записей." },
+    "uk-UA": { "title": "Видалити тишу з відео", "shortDescription": "Автоматично вирізайте паузи із зустрічей, уроків і записів." },
+    "ar-SA": { "title": "إزالة الصمت من الفيديو", "shortDescription": "اقطع فترات الصمت تلقائيًا من الاجتماعات والدروس والتسجيلات." },
+    "hi-IN": { "title": "वीडियो से खामोशी हटाएँ", "shortDescription": "मीटिंग, पाठ और रिकॉर्डिंग से शांत हिस्से अपने-आप काटें।" },
+    "id-ID": { "title": "Hapus Bagian Sunyi dari Video", "shortDescription": "Potong jeda sunyi secara otomatis dari rapat, pelajaran, dan rekaman." }
+  }
+}

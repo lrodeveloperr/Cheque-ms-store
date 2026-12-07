@@ -1,0 +1,39 @@
+{
+  "slug": "censor-swear-words",
+  "title": "Censor Swear Words in Video",
+  "tagline": "Mute unwanted words using the timing in your transcript.",
+  "operation": "censor-swear-words",
+  "accent": "#C51E4A",
+  "icon": "bleep-wave",
+  "monetization": {
+    "model": "usage-or-subscription",
+    "primaryPrice": "$4.99 per processed hour",
+    "secondaryPrice": "$12.99 monthly",
+    "durableStoreId": "",
+    "consumableStoreId": ""
+  },
+  "options": [
+    { "key": "subtitleFile", "label": "Timed SRT transcript", "type": "text", "default": "", "hint": "C:\\Videos\\transcript.srt" },
+    { "key": "bannedWords", "label": "Words to mute", "type": "text", "default": "damn, hell", "hint": "Separate words with commas" }
+  ],
+  "storeListings": {
+    "en-US": { "title": "Censor Swear Words in Video", "shortDescription": "Mute selected words automatically using a timed SRT transcript." },
+    "de-DE": { "title": "Schimpfwörter im Video zensieren", "shortDescription": "Gewählte Wörter anhand eines zeitcodierten SRT-Transkripts stummschalten." },
+    "fr-FR": { "title": "Censurer les gros mots dans une vidéo", "shortDescription": "Coupez automatiquement les mots choisis avec un fichier SRT minuté." },
+    "es-ES": { "title": "Censurar palabrotas en vídeo", "shortDescription": "Silencia palabras concretas con una transcripción SRT sincronizada." },
+    "pt-BR": { "title": "Censurar palavrões em vídeo", "shortDescription": "Silencie palavras selecionadas usando uma transcrição SRT sincronizada." },
+    "it-IT": { "title": "Censura parolacce nei video", "shortDescription": "Silenzia le parole scelte usando una trascrizione SRT temporizzata." },
+    "ja-JP": { "title": "動画の不適切な言葉を消音", "shortDescription": "タイミング付きSRT字幕を使って選んだ言葉を自動で消音します。" },
+    "ko-KR": { "title": "동영상 욕설 음소거", "shortDescription": "시간 정보가 있는 SRT 자막으로 선택한 단어를 자동 음소거합니다." },
+    "zh-CN": { "title": "屏蔽视频中的脏话", "shortDescription": "使用带时间轴的SRT字幕自动静音指定词语。" },
+    "zh-TW": { "title": "消除影片中的髒話", "shortDescription": "使用含時間軸的SRT字幕自動靜音指定詞語。" },
+    "nl-NL": { "title": "Scheldwoorden in video censureren", "shortDescription": "Demp gekozen woorden met een SRT-transcript met tijdcodes." },
+    "pl-PL": { "title": "Cenzuruj przekleństwa w filmie", "shortDescription": "Wyciszaj wybrane słowa na podstawie napisów SRT z czasem." },
+    "tr-TR": { "title": "Videodaki Küfürleri Sansürle", "shortDescription": "Zamanlı SRT dökümüyle seçilen kelimeleri otomatik sessize alın." },
+    "ru-RU": { "title": "Цензура ругательств в видео", "shortDescription": "Заглушайте выбранные слова по временным меткам SRT." },
+    "uk-UA": { "title": "Цензура лайки у відео", "shortDescription": "Приглушуйте вибрані слова за часовими мітками SRT." },
+    "ar-SA": { "title": "حجب الألفاظ النابية في الفيديو", "shortDescription": "اكتم الكلمات المحددة تلقائيًا باستخدام ملف SRT موقّت." },
+    "hi-IN": { "title": "वीडियो में अपशब्द सेंसर करें", "shortDescription": "समयबद्ध SRT ट्रांसक्रिप्ट से चुने हुए शब्द अपने-आप म्यूट करें।" },
+    "id-ID": { "title": "Sensor Kata Kasar dalam Video", "shortDescription": "Bisukan kata pilihan otomatis memakai transkrip SRT bertanda waktu." }
+  }
+}

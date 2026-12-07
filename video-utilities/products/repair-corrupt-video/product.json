@@ -1,0 +1,38 @@
+{
+  "slug": "repair-corrupt-video",
+  "title": "Repair Corrupt Video",
+  "tagline": "Recover playable video from damaged containers and broken timestamps.",
+  "operation": "repair-corrupt-video",
+  "accent": "#E47700",
+  "icon": "repair-play",
+  "monetization": {
+    "model": "repair-or-lifetime",
+    "primaryPrice": "$9.99 per repaired video",
+    "secondaryPrice": "$49.99 lifetime",
+    "durableStoreId": "",
+    "consumableStoreId": ""
+  },
+  "options": [
+    { "key": "repairMode", "label": "Repair method", "type": "choice", "default": "safe-remux", "choices": ["safe-remux", "deep-rebuild"] }
+  ],
+  "storeListings": {
+    "en-US": { "title": "Repair Corrupt Video", "shortDescription": "Repair broken video containers, timestamps and readable media streams." },
+    "de-DE": { "title": "Beschädigtes Video reparieren", "shortDescription": "Reparieren Sie Videocontainer, Zeitstempel und lesbare Medienspuren." },
+    "fr-FR": { "title": "Réparer une vidéo corrompue", "shortDescription": "Réparez les conteneurs, horodatages et pistes vidéo encore lisibles." },
+    "es-ES": { "title": "Reparar vídeo dañado", "shortDescription": "Repara contenedores, marcas de tiempo y pistas multimedia legibles." },
+    "pt-BR": { "title": "Reparar vídeo corrompido", "shortDescription": "Repare contêineres, carimbos de tempo e faixas de mídia legíveis." },
+    "it-IT": { "title": "Ripara video danneggiato", "shortDescription": "Ripara contenitori, timestamp e flussi multimediali ancora leggibili." },
+    "ja-JP": { "title": "破損した動画を修復", "shortDescription": "壊れたコンテナ、タイムスタンプ、読み取り可能な映像を修復します。" },
+    "ko-KR": { "title": "손상된 동영상 복구", "shortDescription": "손상된 컨테이너, 타임스탬프, 읽을 수 있는 미디어 스트림을 복구합니다." },
+    "zh-CN": { "title": "修复损坏的视频", "shortDescription": "修复损坏的视频容器、时间戳和可读取的媒体流。" },
+    "zh-TW": { "title": "修復損壞的影片", "shortDescription": "修復損壞的影片容器、時間戳記和可讀取的媒體串流。" },
+    "nl-NL": { "title": "Beschadigde video herstellen", "shortDescription": "Herstel videocontainers, tijdcodes en leesbare mediastreams." },
+    "pl-PL": { "title": "Napraw uszkodzony film", "shortDescription": "Napraw kontenery wideo, znaczniki czasu i możliwe do odczytu ścieżki." },
+    "tr-TR": { "title": "Bozuk Videoyu Onar", "shortDescription": "Bozuk video kapsayıcılarını, zaman damgalarını ve okunabilir akışları onarın." },
+    "ru-RU": { "title": "Восстановить поврежденное видео", "shortDescription": "Исправьте контейнер, временные метки и читаемые медиапотоки." },
+    "uk-UA": { "title": "Відновити пошкоджене відео", "shortDescription": "Виправте контейнер, часові мітки та читабельні медіапотоки." },
+    "ar-SA": { "title": "إصلاح الفيديو التالف", "shortDescription": "أصلح حاويات الفيديو والطوابع الزمنية والمسارات القابلة للقراءة." },
+    "hi-IN": { "title": "खराब वीडियो ठीक करें", "shortDescription": "टूटे वीडियो कंटेनर, टाइमस्टैम्प और पढ़ने योग्य मीडिया स्ट्रीम ठीक करें।" },
+    "id-ID": { "title": "Perbaiki Video Rusak", "shortDescription": "Perbaiki wadah video, penanda waktu, dan aliran media yang masih terbaca." }
+  }
+}

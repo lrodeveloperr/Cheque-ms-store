@@ -1,0 +1,33 @@
+{
+  "date-time-stamp": [
+    { "headline": "Put the exact date and time on any video", "subheading": "Choose the format and corner. Preview before you export." },
+    { "headline": "Clear stamps without a complicated editor", "subheading": "Fast, private processing on your Windows PC." },
+    { "headline": "A clean MP4, ready when you are", "subheading": "Your original file is never changed." }
+  ],
+  "remove-silence": [
+    { "headline": "Remove quiet gaps automatically", "subheading": "Make meetings, lessons and talking videos tighter." },
+    { "headline": "Set the quiet level once", "subheading": "See progress while every cut is made locally." },
+    { "headline": "Save minutes without learning an editor", "subheading": "Export a clean video while keeping the original." }
+  ],
+  "censor-swear-words": [
+    { "headline": "Mute unwanted words in your video", "subheading": "Use the accurate timing already in your SRT transcript." },
+    { "headline": "Choose exactly which words to remove", "subheading": "Processing stays private on your PC." },
+    { "headline": "A clean version for work, school or family", "subheading": "The original recording remains untouched." }
+  ],
+  "translate-subtitles": [
+    { "headline": "Translate subtitles and add them to video", "subheading": "Start with any timed SRT subtitle file." },
+    { "headline": "Keep every subtitle in sync", "subheading": "Translate the text without rebuilding the timing." },
+    { "headline": "Get the translated SRT and video together", "subheading": "One export gives you both useful files." }
+  ],
+  "repair-corrupt-video": [
+    { "headline": "Make a broken video playable again", "subheading": "Repair containers, timestamps and readable streams." },
+    { "headline": "Start safe, then use a deeper rebuild", "subheading": "Two practical recovery methods in one focused tool." },
+    { "headline": "Recover what can still be read", "subheading": "Your damaged original is never overwritten." }
+  ],
+  "dashcam-gps": [
+    { "headline": "Turn dashcam footage into an evidence bundle", "subheading": "Keep the video, GPS file and verification report together." },
+    { "headline": "Private processing for sensitive footage", "subheading": "Your journey stays on your Windows PC." },
+    { "headline": "Export with a verifiable SHA-256 report", "subheading": "A practical package for claims and incident records." }
+  ]
+}
+

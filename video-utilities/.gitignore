@@ -1,0 +1,9 @@
+artifacts/
+vendor/ffmpeg/bin/*.exe
+**/bin/
+**/obj/
+*.pfx
+*.cer
+*.msix
+*.msixupload
+

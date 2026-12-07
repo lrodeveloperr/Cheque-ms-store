@@ -1,0 +1,66 @@
+name: Store Identity Video Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Video utility to package
+        required: true
+        type: choice
+        options:
+          - date-time-stamp
+          - remove-silence
+          - censor-swear-words
+          - translate-subtitles
+          - repair-corrupt-video
+          - dashcam-gps
+      identity_name:
+        description: Exact Package/Identity/Name from Partner Center
+        required: true
+        type: string
+      publisher:
+        description: Exact Package/Identity/Publisher from Partner Center
+        required: true
+        type: string
+      version:
+        description: Four-part Store version
+        required: true
+        default: 1.0.0.0
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Download FFmpeg
+        shell: pwsh
+        run: ./video-utilities/scripts/download-ffmpeg.ps1
+      - name: Build x64 Store-identity package
+        shell: pwsh
+        env:
+          WORKSBIEN_SIGNING_PFX_BASE64: ${{ secrets.WORKSBIEN_SIGNING_PFX_BASE64 }}
+          WORKSBIEN_SIGNING_PFX_PASSWORD: ${{ secrets.WORKSBIEN_SIGNING_PFX_PASSWORD }}
+        run: ./video-utilities/scripts/build-product.ps1 -Slug '${{ inputs.product }}' -RuntimeIdentifier win-x64 -Version '${{ inputs.version }}' -IdentityName '${{ inputs.identity_name }}' -Publisher '${{ inputs.publisher }}'
+      - name: Build ARM64 Store-identity package
+        shell: pwsh
+        env:
+          WORKSBIEN_SIGNING_PFX_BASE64: ${{ secrets.WORKSBIEN_SIGNING_PFX_BASE64 }}
+          WORKSBIEN_SIGNING_PFX_PASSWORD: ${{ secrets.WORKSBIEN_SIGNING_PFX_PASSWORD }}
+        run: ./video-utilities/scripts/build-product.ps1 -Slug '${{ inputs.product }}' -RuntimeIdentifier win-arm64 -Version '${{ inputs.version }}' -IdentityName '${{ inputs.identity_name }}' -Publisher '${{ inputs.publisher }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.product }}-${{ inputs.version }}-store-package
+          path: |
+            video-utilities/artifacts/${{ inputs.product }}/win-x64/*.msix
+            video-utilities/artifacts/${{ inputs.product }}/win-x64/release-manifest.json
+            video-utilities/artifacts/${{ inputs.product }}/win-arm64/*.msix
+            video-utilities/artifacts/${{ inputs.product }}/win-arm64/release-manifest.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RootNamespace>WorksBien.VideoApp</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>false</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+    <ProductConfigPath Condition="'$(ProductConfigPath)' == ''">$(MSBuildThisFileDirectory)..\..\products\date-time-stamp\product.json</ProductConfigPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <ProjectReference Include="../WorksBien.Video.Core/WorksBien.Video.Core.csproj" />
+    <Content Include="$(ProductConfigPath)" Link="product.json" CopyToOutputDirectory="Always" />
+    <Content Include="../../localization/app-strings.json" Link="localization/app-strings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

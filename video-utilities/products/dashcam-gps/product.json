@@ -1,0 +1,38 @@
+{
+  "slug": "dashcam-gps",
+  "title": "Dashcam Viewer & GPS Export",
+  "tagline": "Turn dashcam footage and GPS into a verifiable evidence bundle.",
+  "operation": "dashcam-gps",
+  "accent": "#1267CF",
+  "icon": "dashcam-pin",
+  "monetization": {
+    "model": "export-or-lifetime",
+    "primaryPrice": "$9.99 per evidence export",
+    "secondaryPrice": "$49.99 lifetime",
+    "durableStoreId": "",
+    "consumableStoreId": ""
+  },
+  "options": [
+    { "key": "gpsFile", "label": "GPS file (optional)", "type": "text", "default": "", "hint": "GPX, CSV, NMEA or dashcam SRT" }
+  ],
+  "storeListings": {
+    "en-US": { "title": "Dashcam Viewer & GPS Export", "shortDescription": "Export dashcam video, GPS data and a verifiable evidence report." },
+    "de-DE": { "title": "Dashcam-Anzeige & GPS-Export", "shortDescription": "Exportieren Sie Dashcam-Video, GPS-Daten und einen prüfbaren Bericht." },
+    "fr-FR": { "title": "Visionneuse dashcam et export GPS", "shortDescription": "Exportez la vidéo, les données GPS et un rapport de preuve vérifiable." },
+    "es-ES": { "title": "Visor dashcam y exportación GPS", "shortDescription": "Exporta vídeo, datos GPS y un informe de pruebas verificable." },
+    "pt-BR": { "title": "Visualizador de dashcam e GPS", "shortDescription": "Exporte vídeo, dados GPS e um relatório de evidências verificável." },
+    "it-IT": { "title": "Visualizzatore dashcam ed export GPS", "shortDescription": "Esporta video, dati GPS e un rapporto di prova verificabile." },
+    "ja-JP": { "title": "ドライブレコーダー表示・GPS出力", "shortDescription": "映像、GPSデータ、検証可能な証拠レポートを出力します。" },
+    "ko-KR": { "title": "블랙박스 뷰어 및 GPS 내보내기", "shortDescription": "블랙박스 영상, GPS 데이터, 검증 가능한 증거 보고서를 내보냅니다." },
+    "zh-CN": { "title": "行车记录仪查看与GPS导出", "shortDescription": "导出行车视频、GPS数据和可验证的证据报告。" },
+    "zh-TW": { "title": "行車記錄器檢視與GPS匯出", "shortDescription": "匯出行車影片、GPS資料和可驗證的證據報告。" },
+    "nl-NL": { "title": "Dashcamviewer en GPS-export", "shortDescription": "Exporteer dashcamvideo, GPS-gegevens en een verifieerbaar rapport." },
+    "pl-PL": { "title": "Odtwarzacz wideorejestratora i GPS", "shortDescription": "Eksportuj film, dane GPS i weryfikowalny raport dowodowy." },
+    "tr-TR": { "title": "Araç Kamerası ve GPS Dışa Aktarma", "shortDescription": "Kamera videosunu, GPS verisini ve doğrulanabilir kanıt raporunu dışa aktarın." },
+    "ru-RU": { "title": "Просмотр регистратора и экспорт GPS", "shortDescription": "Экспортируйте видео, GPS-данные и проверяемый отчет-доказательство." },
+    "uk-UA": { "title": "Перегляд реєстратора й експорт GPS", "shortDescription": "Експортуйте відео, GPS-дані та перевірюваний звіт-доказ." },
+    "ar-SA": { "title": "عارض كاميرا السيارة وتصدير GPS", "shortDescription": "صدّر الفيديو وبيانات GPS وتقرير أدلة قابلًا للتحقق." },
+    "hi-IN": { "title": "डैशकैम व्यूअर और GPS एक्सपोर्ट", "shortDescription": "डैशकैम वीडियो, GPS डेटा और सत्यापन योग्य साक्ष्य रिपोर्ट एक्सपोर्ट करें।" },
+    "id-ID": { "title": "Penampil Dashcam & Ekspor GPS", "shortDescription": "Ekspor video dashcam, data GPS, dan laporan bukti yang dapat diverifikasi." }
+  }
+}
